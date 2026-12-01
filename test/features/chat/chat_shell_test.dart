@@ -1,7 +1,6 @@
 import 'dart:math' as math;
 import 'dart:ui';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -25,7 +24,9 @@ import 'package:hermes/hermes/client/connection_state.dart';
 import 'package:hermes/hermes/models/profile.dart';
 import 'package:hermes/hermes/models/session_message.dart';
 import 'package:hermes/l10n/generated/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../support/finders.dart';
 import '../../support/memory_stores.dart';
 import '../../support/scripted_api.dart';
 import 'chat_harness.dart';
@@ -175,8 +176,8 @@ void main() {
       tester.view.padding = FakeViewPadding(top: top);
       if (i == 0) await tester.pumpWidget(_app(_chatRouter()));
       await tester.pumpAndSettle();
-      final side = tester.getTopLeft(find.byTooltip('Collapse menu')).dy;
-      final chat = tester.getTopLeft(find.byTooltip('Find in conversation')).dy;
+      final side = tester.getTopLeft(findByTooltip('Collapse menu')).dy;
+      final chat = tester.getTopLeft(findByTooltip('Find in conversation')).dy;
       expect(side, chat, reason: 'top inset $top');
       expect(side, greaterThanOrEqualTo(math.max(top / 3, 8)));
     }

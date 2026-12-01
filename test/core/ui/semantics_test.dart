@@ -1,10 +1,11 @@
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter/semantics.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes/core/ui/ui.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../support/app_host.dart';
+import '../../support/finders.dart';
 
 Widget _host(Widget child) => appHost(child, alignment: Alignment.center);
 
@@ -151,14 +152,14 @@ void main() {
     await tester.pumpAndSettle();
 
     await tester.enterText(find.byType(TextField), 'New title');
-    await tester.tap(find.byTooltip('Done'));
+    await tester.tap(findByTooltip('Done'));
     await tester.pumpAndSettle();
     expect(popped, 'New title');
 
     await tester.tap(find.text('open'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'Thrown away');
-    await tester.tap(find.byTooltip('Close'));
+    await tester.tap(findByTooltip('Close'));
     await tester.pumpAndSettle();
     expect(popped, isNull);
   });

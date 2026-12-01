@@ -1,15 +1,16 @@
 import 'dart:async';
 
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes/features/bot_details/presentation/widgets/bot_details_sheet.dart';
 import 'package:hermes/features/connection/presentation/connection_providers.dart';
 import 'package:hermes/hermes/hermes_failure.dart';
 import 'package:hermes/hermes/models/bot_cron_job.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../support/app_host.dart';
 import '../../support/fake_bot_api.dart';
+import '../../support/finders.dart';
 import '../../support/fixtures.dart';
 
 const _news = 'a1b2c3d4e5f6';
@@ -103,7 +104,7 @@ void main() {
     final api = _api()..runGate = Completer<void>();
     await _openCron(tester, api);
 
-    await tester.tap(find.byTooltip('Run daily-news now'));
+    await tester.tap(findByTooltip('Run daily-news now'));
     await tester.pump();
     expect(api.calls, contains('run:atlas:$_news'));
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
@@ -130,7 +131,7 @@ void main() {
   ) async {
     final api = _api()..runGate = Completer<void>();
     await _openCron(tester, api);
-    await tester.tap(find.byTooltip('Run daily-news now'));
+    await tester.tap(findByTooltip('Run daily-news now'));
     await tester.pump();
 
     // Away and back: the tab, and its list, are built anew.
@@ -142,7 +143,7 @@ void main() {
 
     expect(find.byType(CircularProgressIndicator), findsOneWidget);
     final run = find.descendant(
-      of: find.byTooltip('Run daily-news now'),
+      of: findByTooltip('Run daily-news now'),
       matching: find.byType(IconButton),
     );
     expect(tester.widget<IconButton>(run).onPressed, isNull);
@@ -158,7 +159,7 @@ void main() {
     final api = _api();
     await _openCron(tester, api);
 
-    await tester.tap(find.byTooltip('Delete daily-news'));
+    await tester.tap(findByTooltip('Delete daily-news'));
     await tester.pumpAndSettle();
     await tester.tap(_inDialog('Delete'));
     await tester.pumpAndSettle();
@@ -178,7 +179,7 @@ void main() {
       );
     await _openCron(tester, api);
 
-    await tester.tap(find.byTooltip('Run daily-news now'));
+    await tester.tap(findByTooltip('Run daily-news now'));
     await tester.pumpAndSettle();
 
     expect(find.textContaining('Job is already running'), findsOneWidget);
@@ -188,7 +189,7 @@ void main() {
 
     // The next try clears the message.
     api.cronFailure = null;
-    await tester.tap(find.byTooltip('Run daily-news now'));
+    await tester.tap(findByTooltip('Run daily-news now'));
     await tester.pumpAndSettle();
     expect(find.textContaining('Job is already running'), findsNothing);
   });
@@ -213,7 +214,7 @@ void main() {
   ) async {
     final api = _api()..runGate = Completer<void>();
     await _openCron(tester, api);
-    await tester.tap(find.byTooltip('Run daily-news now'));
+    await tester.tap(findByTooltip('Run daily-news now'));
     await tester.pump();
 
     await tester.pumpWidget(const SizedBox());

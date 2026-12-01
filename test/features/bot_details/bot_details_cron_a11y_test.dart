@@ -2,6 +2,7 @@ import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes/hermes/hermes_failure.dart';
 
 import '../../support/fake_bot_api.dart';
+import '../../support/finders.dart';
 import 'bot_details_a11y_harness.dart';
 
 void main() {
@@ -12,8 +13,8 @@ void main() {
       await open(tester, api, tab: 'Cron');
 
       for (final name in ['daily-news', 'weekly-mail']) {
-        expect(find.byTooltip('Run $name now'), findsOneWidget);
-        expect(find.byTooltip('Delete $name'), findsOneWidget);
+        expect(findByTooltip('Run $name now'), findsOneWidget);
+        expect(findByTooltip('Delete $name'), findsOneWidget);
         expect(
           tester.getSemantics(find.bySemanticsLabel('Run $name now')),
           isSemantics(
@@ -43,7 +44,7 @@ void main() {
         );
       await open(tester, api, tab: 'Cron');
 
-      await tester.tap(find.byTooltip('Run daily-news now'));
+      await tester.tap(findByTooltip('Run daily-news now'));
       await tester.pumpAndSettle();
 
       expect(

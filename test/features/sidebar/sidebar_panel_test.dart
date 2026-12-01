@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
@@ -14,7 +13,9 @@ import 'package:hermes/features/sidebar/presentation/sidebar_providers.dart';
 import 'package:hermes/hermes/client/connection_state.dart';
 import 'package:hermes/hermes/models/profile.dart';
 import 'package:hermes/l10n/generated/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../support/finders.dart';
 import '../../support/memory_stores.dart';
 
 const _atlas = BotGroup(
@@ -111,7 +112,7 @@ void main() {
     await tester.pumpWidget(_app(router));
     await tester.pump();
 
-    expect(find.byTooltip('Collapse menu'), findsOneWidget);
+    expect(findByTooltip('Collapse menu'), findsOneWidget);
   });
 
   testWidgets('with no gateway, the drawer says so and the side pane stays '

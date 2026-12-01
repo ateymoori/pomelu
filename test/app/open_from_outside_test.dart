@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:go_router/go_router.dart';
 import 'package:hermes/app/router.dart';
 import 'package:hermes/app/routes.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// A page that only says where it is.
 class _Page extends StatelessWidget {

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Ink laid over [child] without changing its layout: for a picture or a
 /// filled bubble, whose own paint would hide an `InkWell` under it. The ink

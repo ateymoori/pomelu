@@ -1,11 +1,11 @@
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter/foundation.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes/core/theme/app_theme.dart';
 import 'package:hermes/core/theme/tokens.dart';
 import 'package:hermes/features/chat/presentation/widgets/markdown_image.dart';
 import 'package:hermes/l10n/generated/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../support/app_host.dart';
 

@@ -1,8 +1,7 @@
 import 'dart:async';
 
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter/gestures.dart' show kSecondaryButton;
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -18,8 +17,10 @@ import 'package:hermes/hermes/models/context_breakdown.dart';
 import 'package:hermes/hermes/models/session_message.dart';
 import 'package:hermes/hermes/models/session_resume.dart';
 import 'package:hermes/hermes/models/session_summary.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:package_info_plus/package_info_plus.dart';
 
+import '../../support/finders.dart';
 import '../../support/scripted_api.dart';
 import 'chat_harness.dart';
 
@@ -413,12 +414,12 @@ void main() {
     );
     // pumpAndSettle returns: nothing spins.
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Context usage unavailable'), findsOneWidget);
+    expect(findByTooltip('Context usage unavailable'), findsOneWidget);
 
     api.breakdown = const ContextBreakdown(contextMax: 1000, contextUsed: 250);
     rig.container.invalidate(contextEstimateProvider(api.runtimeId));
     await tester.pumpAndSettle();
-    expect(find.byTooltip('Context window, 25 percent used'), findsOneWidget);
+    expect(findByTooltip('Context window, 25 percent used'), findsOneWidget);
     expect(find.text('25%'), findsOneWidget);
   });
 

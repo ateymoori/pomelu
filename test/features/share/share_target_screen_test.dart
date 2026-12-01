@@ -1,7 +1,6 @@
 import 'dart:async';
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes/core/storage/key_value_store.dart';
 import 'package:hermes/core/storage/secret_store.dart';
@@ -17,6 +16,7 @@ import 'package:hermes/features/sidebar/presentation/sidebar_providers.dart';
 import 'package:hermes/hermes/hermes_failure.dart';
 import 'package:hermes/hermes/models/local_attachment.dart';
 import 'package:hermes/hermes/models/profile.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../support/app_host.dart';
 import '../../support/memory_stores.dart';

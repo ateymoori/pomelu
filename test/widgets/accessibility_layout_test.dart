@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes/core/theme/app_theme.dart';
@@ -16,6 +15,7 @@ import 'package:hermes/features/settings/presentation/widgets/settings_section.d
 import 'package:hermes/features/sidebar/presentation/widgets/avatar.dart';
 import 'package:hermes/hermes/models/local_attachment.dart';
 import 'package:hermes/l10n/generated/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 const _spacing = Spacing();
 

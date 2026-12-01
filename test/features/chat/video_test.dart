@@ -1,14 +1,15 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes/features/chat/presentation/widgets/media_video.dart';
 import 'package:hermes/features/chat/presentation/widgets/video_page.dart';
 import 'package:hermes/features/connection/presentation/connection_providers.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:video_player_platform_interface/video_player_platform_interface.dart';
 
 import '../../support/app_host.dart';
+import '../../support/finders.dart';
 
 /// A native player that loads at once: a 30 s video, 16:9 unless [size]
 /// says otherwise.
@@ -124,11 +125,11 @@ void main() {
     expect(videos.created, 1);
     expect(find.text('0:30'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Play'));
+    await tester.tap(findByTooltip('Play'));
     await tester.pump();
     expect(videos.calls, contains('play 0'));
-    expect(find.byTooltip('Pause'), findsOneWidget);
-    expect(find.byTooltip('Full screen'), findsOneWidget);
+    expect(findByTooltip('Pause'), findsOneWidget);
+    expect(findByTooltip('Full screen'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
 
@@ -137,17 +138,17 @@ void main() {
     await pumpVideo(tester, _video('reel.mp4'));
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump();
-    await tester.tap(find.byTooltip('Play'));
+    await tester.tap(findByTooltip('Play'));
     await tester.pump();
 
-    await tester.tap(find.byTooltip('Full screen'));
+    await tester.tap(findByTooltip('Full screen'));
     await tester.pumpAndSettle();
     expect(find.byType(VideoPage), findsOneWidget);
-    expect(find.byTooltip('Back 10 seconds'), findsOneWidget);
+    expect(findByTooltip('Back 10 seconds'), findsOneWidget);
     expect(find.bySemanticsLabel('Close'), findsOneWidget);
     expect(find.bySemanticsLabel('Seek'), findsWidgets);
 
-    await tester.tap(find.byTooltip('Close'));
+    await tester.tap(findByTooltip('Close'));
     await tester.pumpAndSettle();
     expect(find.byType(VideoPage), findsNothing);
     expect(videos.created, 1);
@@ -159,7 +160,7 @@ void main() {
     await pumpVideo(tester, _video('reel.mp4'));
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump();
-    await tester.tap(find.byTooltip('Play'));
+    await tester.tap(findByTooltip('Play'));
     await tester.pump();
 
     videos.fail(0);
@@ -180,12 +181,12 @@ void main() {
     await pumpVideo(tester, _video('story.mp4'), width: 800, height: 360);
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump();
-    await tester.tap(find.byTooltip('Play'));
+    await tester.tap(findByTooltip('Play'));
     await tester.pump();
 
     expect(tester.takeException(), isNull);
-    expect(find.byTooltip('Pause'), findsOneWidget);
-    expect(find.byTooltip('Full screen'), findsOneWidget);
+    expect(findByTooltip('Pause'), findsOneWidget);
+    expect(findByTooltip('Full screen'), findsOneWidget);
     expect(find.bySemanticsLabel('Seek'), findsNothing);
   });
 
@@ -199,9 +200,9 @@ void main() {
     await tester.pump(const Duration(milliseconds: 500));
     await tester.pump();
 
-    await tester.tap(find.byTooltip('Play').first);
+    await tester.tap(findByTooltip('Play').first);
     await tester.pump();
-    await tester.tap(find.byTooltip('Play').first);
+    await tester.tap(findByTooltip('Play').first);
     await tester.pump();
     await tester.pump();
 

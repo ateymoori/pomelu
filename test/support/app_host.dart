@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes/core/theme/app_theme.dart';
 import 'package:hermes/l10n/generated/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// [child] as the app shows it: the app's theme ([dark] picks the dark one)
 /// and strings under a `ProviderScope`, in a `Scaffold`.

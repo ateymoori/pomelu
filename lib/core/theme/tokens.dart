@@ -1,7 +1,7 @@
 import 'dart:ui' show ImageFilter, lerpDouble;
 
 import 'package:flutter/foundation.dart' show listEquals;
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 part 'tokens/colors.dart';
 part 'tokens/glass.dart';

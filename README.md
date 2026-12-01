@@ -15,7 +15,7 @@ Chat with your self-hosted AI agent from your iPhone, iPad, Android phone, folda
 [![CI](https://github.com/ateymoori/pomelu/actions/workflows/ci.yml/badge.svg)](https://github.com/ateymoori/pomelu/actions/workflows/ci.yml)
 [![Release](https://img.shields.io/github/v/release/ateymoori/pomelu)](https://github.com/ateymoori/pomelu/releases/latest)
 [![License: Apache 2.0](https://img.shields.io/badge/license-Apache%202.0-blue.svg)](LICENSE)
-[![Flutter 3.47](https://img.shields.io/badge/Flutter-3.47-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
+[![Flutter 3.50](https://img.shields.io/badge/Flutter-3.50-02569B?logo=flutter&logoColor=white)](https://flutter.dev)
 [![Android](https://img.shields.io/badge/Android-10%2B-3DDC84?logo=android&logoColor=white)](#get-the-app)
 [![iOS and iPadOS](https://img.shields.io/badge/iOS%20%7C%20iPadOS-15%2B-000000?logo=apple&logoColor=white)](#get-the-app)
 [![Follow @ReadmeRadar on X](https://img.shields.io/badge/follow-%40ReadmeRadar-000000?logo=x)](https://x.com/ReadmeRadar)
@@ -172,7 +172,7 @@ Settings → "How to connect".
 
 ## Build from source
 
-Requirements: [Flutter](https://docs.flutter.dev/get-started/install) 3.47
+Requirements: [Flutter](https://docs.flutter.dev/get-started/install) 3.50
 (stable), the Android SDK (API 29+), and Xcode for iOS.
 
 ```bash

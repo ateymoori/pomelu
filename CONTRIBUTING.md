@@ -38,7 +38,7 @@ logic of its own.
 
 ## Set up
 
-You need Flutter 3.47 (stable), Xcode for iOS, and Android Studio or the
+You need Flutter 3.50 (stable), Xcode for iOS, and Android Studio or the
 Android SDK for Android. To test against a real agent, run
 [Hermes Agent](https://github.com/NousResearch/hermes-agent) on your computer
 (`hermes serve`); see [docs/TESTING.md](docs/TESTING.md) → "Local backend".

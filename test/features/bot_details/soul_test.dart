@@ -1,7 +1,6 @@
 import 'dart:async';
 
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes/features/bot_details/presentation/bot_details_providers.dart';
@@ -12,9 +11,11 @@ import 'package:hermes/features/chat/presentation/widgets/markdown_body.dart';
 import 'package:hermes/features/connection/presentation/connection_providers.dart';
 import 'package:hermes/hermes/hermes_failure.dart';
 import 'package:hermes/hermes/models/bot_soul.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../support/app_host.dart';
 import '../../support/fake_bot_api.dart';
+import '../../support/finders.dart';
 import '../../support/fixtures.dart';
 
 BotSoul _fixture() => BotSoul.fromJson(fixtureMap('soul.json'));
@@ -39,7 +40,7 @@ Future<void> _openEditor(WidgetTester tester) async {
   expect(find.byType(SoulEditorPage), findsOneWidget);
 }
 
-Finder get _saveButton => find.byTooltip('Save');
+Finder get _saveButton => findByTooltip('Save');
 
 void main() {
   testWidgets('the third tab shows the instructions as formatted text', (

@@ -1,5 +1,4 @@
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
-import 'package:flutter/material.dart';
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes/core/theme/tokens.dart';
@@ -8,6 +7,7 @@ import 'package:hermes/features/sidebar/domain/bot_group.dart';
 import 'package:hermes/features/sidebar/presentation/sidebar_panel.dart';
 import 'package:hermes/features/sidebar/presentation/widgets/avatar.dart';
 import 'package:hermes/hermes/hermes_failure.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'sidebar_layout_harness.dart';
 

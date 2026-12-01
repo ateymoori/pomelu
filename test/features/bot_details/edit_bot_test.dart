@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -12,9 +11,11 @@ import 'package:hermes/features/sidebar/presentation/sidebar_providers.dart';
 import 'package:hermes/features/sidebar/presentation/widgets/new_bot_button.dart';
 import 'package:hermes/hermes/models/profile.dart';
 import 'package:hermes/l10n/generated/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../support/app_host.dart';
 import '../../support/fake_bot_api.dart';
+import '../../support/finders.dart';
 
 /// The roster as [api] has it.
 class _Roster extends Profiles {
@@ -55,9 +56,9 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('Edit bot'));
+    await tester.tap(findByTooltip('Edit bot'));
     await tester.pumpAndSettle();
-    final save = find.byTooltip('Save');
+    final save = findByTooltip('Save');
     expect(
       tester
           .widget<IconButton>(
@@ -113,7 +114,7 @@ void main() {
     await tester.tap(find.text('open default'));
     await tester.pumpAndSettle();
     expect(find.text('Delete bot'), findsNothing);
-    await tester.tap(find.byTooltip('Close'));
+    await tester.tap(findByTooltip('Close'));
     await tester.pumpAndSettle();
 
     await tester.tap(find.text('open atlas'));
@@ -163,10 +164,10 @@ void main() {
     );
     await tester.pumpAndSettle();
 
-    await tester.tap(find.byTooltip('New bot'));
+    await tester.tap(findByTooltip('New bot'));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextField), 'My Work');
-    await tester.tap(find.byTooltip('Create'));
+    await tester.tap(findByTooltip('Create'));
     await tester.pumpAndSettle();
 
     expect(api.calls, ['create:my-work', 'title:my-work:My Work']);
@@ -193,7 +194,7 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.text('Remove photo'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Save'));
+    await tester.tap(findByTooltip('Save'));
     await tester.pumpAndSettle();
     expect(api.calls, contains('avatar:atlas:set'));
   });

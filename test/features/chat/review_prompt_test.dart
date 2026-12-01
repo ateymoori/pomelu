@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes/core/config/app_config.dart';
 import 'package:hermes/core/platform/store_review.dart';
@@ -7,6 +6,7 @@ import 'package:hermes/core/storage/memory_key_value_store.dart';
 import 'package:hermes/features/chat/presentation/review_prompt.dart';
 import 'package:hermes/features/settings/domain/preference_keys.dart';
 import 'package:hermes/hermes/events/gateway_event.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../support/scripted_api.dart';
 import 'chat_harness.dart';

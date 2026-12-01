@@ -81,6 +81,10 @@ dependencies:
   cupertino_icons: ^2.0.0
   crypto: ^3.0.7
 
+  # Material and Cupertino widgets (split out of the Flutter SDK in 3.47)
+  material_ui: ^1.11.0
+  cupertino_ui: ^1.1.6
+
 dev_dependencies:
   flutter_test:
     sdk: flutter

@@ -1,4 +1,3 @@
-// ignore_for_file: prefer_final_locals
 
 import 'package:freezed_annotation/freezed_annotation.dart';
 

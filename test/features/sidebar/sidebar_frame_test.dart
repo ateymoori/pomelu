@@ -1,6 +1,6 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes/features/sidebar/presentation/widgets/sidebar_frame.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../support/app_host.dart';
 

@@ -1,8 +1,9 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes/hermes/models/bot_soul.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../support/fake_bot_api.dart';
+import '../../support/finders.dart';
 import '../../support/fixtures.dart';
 import 'bot_details_a11y_harness.dart';
 
@@ -18,7 +19,7 @@ void main() {
       await tester.pumpAndSettle();
       await tester.enterText(find.byType(TextField), 'Be brief.');
       await tester.pump();
-      await tester.tap(find.byTooltip('Save'));
+      await tester.tap(findByTooltip('Save'));
       await tester.pumpAndSettle();
 
       expect(

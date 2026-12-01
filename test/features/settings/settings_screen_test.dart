@@ -1,6 +1,5 @@
 import 'dart:async';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
@@ -25,6 +24,7 @@ import 'package:hermes/hermes/auth/hermes_auth.dart';
 import 'package:hermes/hermes/hermes_failure.dart';
 import 'package:hermes/hermes/models/gateway_status.dart';
 import 'package:hermes/l10n/generated/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../support/app_host.dart';
 import '../../support/memory_stores.dart';
@@ -119,7 +119,7 @@ void main() {
   Future<void> tapAndSettle(WidgetTester tester, Finder f) async {
     await tester.tap(f);
     await tester.pump();
-    await tester.pump(const Duration(milliseconds: 400));
+    await tester.pump(const Duration(milliseconds: 600));
   }
 
   testWidgets('lays out at 360 dp, 840 dp and twice the text size', (

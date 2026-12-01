@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes/core/theme/app_chrome.dart';
 import 'package:hermes/core/theme/app_theme.dart';
 import 'package:hermes/core/theme/tokens.dart';
+import 'package:material_ui/material_ui.dart';
 
 Widget _app(ThemeMode mode, {Widget? home}) => MaterialApp(
   theme: AppTheme.light(),

@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -10,10 +9,12 @@ import 'package:hermes/features/bot_screen/domain/remote_input.dart';
 import 'package:hermes/features/bot_screen/presentation/bot_screen_page.dart';
 import 'package:hermes/features/bot_screen/presentation/widgets/screen_action.dart';
 import 'package:hermes/l10n/generated/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:webview_flutter_platform_interface/webview_flutter_platform_interface.dart';
 
 import '../../support/app_host.dart';
 import '../../support/fake_web_view.dart';
+import '../../support/finders.dart';
 import 'screen_harness.dart';
 
 late FakeWebViewPlatform _web;
@@ -78,10 +79,10 @@ void main() {
     expect(find.byKey(const Key('chat-top-screen')), findsNothing);
 
     await header(FakeScreenApi());
-    expect(find.byTooltip('Screen'), findsOneWidget);
+    expect(findByTooltip('Screen'), findsOneWidget);
 
     await header(FakeScreenApi()..takenElsewhere());
-    expect(find.byTooltip('Screen: a person has control'), findsOneWidget);
+    expect(findByTooltip('Screen: a person has control'), findsOneWidget);
   });
 
   testWidgets('closing the screen does not raise the keyboard again', (
@@ -125,7 +126,7 @@ void main() {
     await tester.pump();
     expect(composer.hasFocus, isTrue);
 
-    await tester.tap(find.byTooltip('Screen'));
+    await tester.tap(findByTooltip('Screen'));
     await tester.pumpAndSettle();
     expect(find.text('screen'), findsOneWidget);
     router.pop();
@@ -181,7 +182,7 @@ void main() {
     expect(find.text('You are in control'), findsOneWidget);
     expect(_view.scripts, contains('pomelu.viewOnly(false)'));
 
-    await tester.tap(find.byTooltip('Keyboard'));
+    await tester.tap(findByTooltip('Keyboard'));
     await tester.pump();
     final field = find.byKey(const Key('screen-typing'));
     await tester.enterText(field, '${RemoteTyping.filler}a');
@@ -190,7 +191,7 @@ void main() {
     await tester.pump();
     await tester.enterText(field, '${RemoteTyping.filler}ac');
     expect(_view.scripts.last, 'pomelu.type(0,"c",["ctrl"])');
-    await tester.tap(find.byTooltip('Tab'));
+    await tester.tap(findByTooltip('Tab'));
     expect(_view.scripts.last, 'pomelu.press("tab",[])');
     // A hardware keyboard's arrows and Escape go to the desktop too.
     await tester.sendKeyEvent(LogicalKeyboardKey.arrowLeft);
@@ -210,7 +211,7 @@ void main() {
     await _live(tester);
     await _tap(tester, 'Take over');
 
-    await tester.tap(find.byTooltip('Drag and drop'));
+    await tester.tap(findByTooltip('Drag and drop'));
     expect(_view.scripts.last, 'pomelu.drag(true)');
     _view.send({'type': 'drag', 'state': 'pick'});
     await tester.pump();
@@ -219,7 +220,7 @@ void main() {
     await tester.pump();
     expect(find.text('Tap where to drop it'), findsOneWidget);
 
-    await tester.tap(find.byTooltip('Cancel drag'));
+    await tester.tap(findByTooltip('Cancel drag'));
     expect(_view.scripts.last, 'pomelu.drag(false)');
     _view.send({'type': 'drag', 'state': 'off'});
     await tester.pump();
@@ -232,12 +233,12 @@ void main() {
     await _open(tester, FakeScreenApi());
     await _live(tester);
     await _tap(tester, 'Take over');
-    await tester.tap(find.byTooltip('Keyboard'));
+    await tester.tap(findByTooltip('Keyboard'));
     tester.view.viewInsets = const FakeViewPadding(bottom: 300);
     await tester.pump();
 
-    expect(find.byTooltip('Hide keyboard'), findsOneWidget);
-    expect(find.byTooltip('Paste'), findsOneWidget);
+    expect(findByTooltip('Hide keyboard'), findsOneWidget);
+    expect(findByTooltip('Paste'), findsOneWidget);
     expect(find.text('Hand back'), findsNothing);
   });
 
@@ -301,7 +302,7 @@ void main() {
       await tester.pump();
       await _live(tester);
       await _tap(tester, 'Take over');
-      await tester.tap(find.byTooltip('Keyboard'));
+      await tester.tap(findByTooltip('Keyboard'));
       await tester.pump();
       expect(tester.takeException(), isNull);
       expect(find.text('Hand back'), findsOneWidget);
@@ -334,19 +335,19 @@ void main() {
       'whole, and Whole screen while it is closer', (tester) async {
     await _open(tester, FakeScreenApi());
     await _live(tester);
-    expect(find.byTooltip('Fill screen'), findsNothing);
-    expect(find.byTooltip('Whole screen'), findsNothing);
+    expect(findByTooltip('Fill screen'), findsNothing);
+    expect(findByTooltip('Whole screen'), findsNothing);
 
     _view.send({'type': 'zoom', 'zoomed': false, 'canFill': true});
     await tester.pump();
-    await tester.tap(find.byTooltip('Fill screen'));
+    await tester.tap(findByTooltip('Fill screen'));
     await tester.pump();
     expect(_ran('fill'), isTrue);
 
     _view.send({'type': 'zoom', 'zoomed': true, 'canFill': false});
     await tester.pump();
-    expect(find.byTooltip('Fill screen'), findsNothing);
-    await tester.tap(find.byTooltip('Whole screen'));
+    expect(findByTooltip('Fill screen'), findsNothing);
+    await tester.tap(findByTooltip('Whole screen'));
     await tester.pump();
     expect(_ran('fit'), isTrue);
   });

@@ -1,4 +1,3 @@
-import 'package:flutter/material.dart';
 import 'package:flutter/semantics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -8,7 +7,9 @@ import 'package:hermes/features/sidebar/presentation/sidebar_panel.dart';
 import 'package:hermes/features/sidebar/presentation/sidebar_state.dart';
 import 'package:hermes/features/sidebar/presentation/widgets/sidebar_rail.dart';
 import 'package:hermes/hermes/hermes_failure.dart';
+import 'package:material_ui/material_ui.dart';
 
+import '../../support/finders.dart';
 import 'sidebar_layout_harness.dart';
 
 void main() {
@@ -64,7 +65,7 @@ void main() {
       await tester.pump();
 
       final before = rosterBuilds(tester);
-      await tester.tap(find.byTooltip('Could not load bots. Retry'));
+      await tester.tap(findByTooltip('Could not load bots. Retry'));
       await tester.pump();
       expect(rosterBuilds(tester), before + 1);
     });
@@ -75,7 +76,7 @@ void main() {
       );
       await tester.pump();
 
-      await tester.tap(find.byTooltip('No gateway'));
+      await tester.tap(findByTooltip('No gateway'));
       await tester.pumpAndSettle();
       expect(find.text('settings'), findsOneWidget);
     });
@@ -87,7 +88,7 @@ void main() {
       await tester.pump();
 
       final before = rosterBuilds(tester);
-      await tester.tap(find.byTooltip('No bots found on this gateway'));
+      await tester.tap(findByTooltip('No bots found on this gateway'));
       await tester.pump();
       expect(rosterBuilds(tester), before + 1);
     });
@@ -103,8 +104,8 @@ void main() {
       await tester.pumpWidget(app((_) => const SidebarRail(selected: open)));
       await tester.pump();
 
-      expect(find.byTooltip('Expand menu'), findsOneWidget);
-      await tester.tap(find.byTooltip('Expand menu'));
+      expect(findByTooltip('Expand menu'), findsOneWidget);
+      await tester.tap(findByTooltip('Expand menu'));
       await tester.pump();
 
       final container = ProviderScope.containerOf(
@@ -123,9 +124,9 @@ void main() {
       await tester.pumpWidget(app((_) => const SidebarRail(selected: open)));
       await tester.pump();
 
-      expect(find.byTooltip('Expand menu'), findsNothing);
+      expect(findByTooltip('Expand menu'), findsNothing);
       // The rest of the rail is still there.
-      expect(find.byTooltip('Settings'), findsOneWidget);
+      expect(findByTooltip('Settings'), findsOneWidget);
       expect(find.bySemanticsLabel('atlas'), findsWidgets);
     });
   });

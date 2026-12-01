@@ -1,8 +1,8 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes/core/utils/failure_text.dart';
 import 'package:hermes/hermes/hermes_failure.dart';
 import 'package:hermes/l10n/generated/app_localizations.dart';
+import 'package:material_ui/material_ui.dart';
 
 void main() {
   testWidgets('typed failures map to their sentence, a bare one to unknown', (

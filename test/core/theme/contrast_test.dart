@@ -1,9 +1,9 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes/core/theme/app_theme.dart';
 import 'package:hermes/core/theme/avatar_palette.dart';
 import 'package:hermes/core/theme/tokens.dart';
 import 'package:hermes/features/chat/presentation/widgets/code_highlight.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// WCAG 2.2 AA: text (1.4.3), control edges and graphics (1.4.11).
 const double _text = 4.5;

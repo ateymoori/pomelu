@@ -1,12 +1,12 @@
 import 'dart:io';
 
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes/features/chat/domain/outbox.dart';
 import 'package:hermes/features/chat/presentation/chat_view.dart';
 import 'package:hermes/hermes/events/gateway_event.dart';
 import 'package:hermes/hermes/hermes_failure.dart';
 import 'package:hermes/hermes/models/local_attachment.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../support/app_host.dart';
 import '../../support/scripted_api.dart';

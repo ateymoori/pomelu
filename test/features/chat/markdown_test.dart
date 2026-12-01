@@ -1,6 +1,5 @@
+import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:dio/dio.dart';
-import 'package:flutter/cupertino.dart' show CupertinoIcons;
-import 'package:flutter/material.dart';
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,6 +13,7 @@ import 'package:hermes/features/chat/presentation/widgets/link_card.dart';
 import 'package:hermes/features/chat/presentation/widgets/markdown_body.dart';
 import 'package:hermes/features/chat/presentation/widgets/markdown_details.dart';
 import 'package:hermes/features/chat/presentation/widgets/markdown_links.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../support/app_host.dart';
 

@@ -1,10 +1,10 @@
-import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes/features/bot_details/presentation/widgets/bot_details_sheet.dart';
 import 'package:hermes/features/connection/presentation/connection_providers.dart';
 import 'package:hermes/hermes/hermes_failure.dart';
 import 'package:hermes/hermes/models/bot_skill.dart';
 import 'package:hermes/hermes/models/bot_toolset.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../support/app_host.dart';
 import '../../support/fake_bot_api.dart';
