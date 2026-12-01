@@ -175,7 +175,7 @@ abstract final class MediaCache {
     Uint8List? bytes,
     String? name,
   }) async {
-    final album = await Gal.hasAccess(toAlbum: true)
+    final album = await Gal.hasPermission(toAlbum: true)
         ? AppConfig.galleryAlbum
         : null;
     if (path != null) return Gal.putImage(path, album: album);
@@ -190,7 +190,7 @@ abstract final class MediaCache {
 
   /// A video file into the gallery, in the app's album where allowed.
   static Future<void> galleryVideo(String path) async {
-    final album = await Gal.hasAccess(toAlbum: true)
+    final album = await Gal.hasPermission(toAlbum: true)
         ? AppConfig.galleryAlbum
         : null;
     await Gal.putVideo(path, album: album);

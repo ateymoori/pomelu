@@ -47,7 +47,7 @@ dependencies:
   share_plus: ^13.3.1
   open_filex: ^5.0.0
   url_launcher: ^6.3.3
-  gal: ^2.3.3
+  gal: ^3.0.1
 
   # Location share: OpenStreetMap tiles, the phone's GPS and geocoder
   flutter_map: ^8.3.2
