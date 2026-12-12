@@ -77,7 +77,15 @@ class _MicButtonState extends State<MicButton> {
   @override
   void dispose() {
     _ticker?.cancel();
-    unawaited(_made?.dispose());
+    final recorder = _made;
+    if (recorder != null) {
+      // A take still running is dropped with its file, not left on disk.
+      unawaited(
+        (_active ? _cancelQuietly() : Future<void>.value()).whenComplete(
+          recorder.dispose,
+        ),
+      );
+    }
     super.dispose();
   }
 

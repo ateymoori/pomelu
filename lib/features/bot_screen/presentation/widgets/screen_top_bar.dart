@@ -1,7 +1,10 @@
+import 'dart:async';
+
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../../core/navigation/leave_page.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/ui/ui.dart';
 import '../../../../core/utils/l10n_ext.dart';
@@ -74,7 +77,8 @@ class ScreenTopBar extends StatelessWidget {
               key: const Key('screen-close'),
               icon: CupertinoIcons.xmark,
               tooltip: context.l10n.actionClose,
-              onPressed: () => Navigator.of(context).maybePop(),
+              // The only route after a restore: home, not nothing.
+              onPressed: () => unawaited(requestLeavePage(context)),
             ),
             SizedBox(width: spacing.sm),
             Expanded(

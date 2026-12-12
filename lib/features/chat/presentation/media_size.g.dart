@@ -65,7 +65,7 @@ final class MediaSizeProvider
   }
 }
 
-String _$mediaSizeHash() => r'67eb713d603343d44c732af26e870922a4cc4ef8';
+String _$mediaSizeHash() => r'0447e9a5e08faf8f5351a51e615f9b128ad6d0d2';
 
 /// Bytes in the gateway file [path]; null when the gateway does not say. A
 /// size once known is kept: a file the bot sent does not change.
