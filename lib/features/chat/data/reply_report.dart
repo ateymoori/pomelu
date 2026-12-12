@@ -1,3 +1,4 @@
+import 'package:flutter/widgets.dart' show StringCharacters;
 import 'package:package_info_plus/package_info_plus.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
@@ -43,9 +44,8 @@ class ReplyReporter {
       log.w('app version unknown for a report', error: e);
       version = '';
     }
-    final excerpt = reply.length > AppConfig.reportExcerptChars
-        ? reply.substring(0, AppConfig.reportExcerptChars)
-        : reply;
+    // By characters: an emoji is never cut in half.
+    final excerpt = reply.characters.take(AppConfig.reportExcerptChars).string;
     // Encoded by hand: a query map would turn spaces into "+", which mail
     // apps show as is.
     final fields = {
