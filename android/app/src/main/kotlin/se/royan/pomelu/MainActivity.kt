@@ -132,7 +132,8 @@ class MainActivity : FlutterActivity() {
     }
 
     override fun onStop() {
-        PushBridge.foreground = false
+        // A recreated activity may start before the old one stops.
+        if (current?.get() === this) PushBridge.foreground = false
         super.onStop()
     }
 
