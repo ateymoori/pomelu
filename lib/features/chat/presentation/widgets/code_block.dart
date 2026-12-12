@@ -9,13 +9,22 @@ import 'code_highlight.dart';
 /// A fenced code block: mono text on `colors.codeBackground`, scrolled
 /// horizontally instead of wrapped, with the language label and a copy action.
 class CodeBlock extends StatefulWidget {
-  const CodeBlock({required this.code, super.key, this.language = ''});
+  const CodeBlock({
+    required this.code,
+    super.key,
+    this.language = '',
+    this.closed = true,
+  });
 
   /// Raw source, without the fences.
   final String code;
 
   /// Info string of the fence, e.g. `dart`. May be empty.
   final String language;
+
+  /// False while the fence still streams in: it paints plain until done, so
+  /// each token does not highlight the whole block again.
+  final bool closed;
 
   @override
   State<CodeBlock> createState() => _CodeBlockState();
@@ -43,14 +52,16 @@ class _CodeBlockState extends State<CodeBlock> {
       height: scale.lineHeight,
       color: colors.codeText,
     );
-    // Null whenever the grammar is unknown or the source is oversized; the
-    // block then paints as plain mono text.
-    final highlighted = CodeHighlight.spanFor(
-      context,
-      code: source,
-      language: label,
-      base: mono,
-    );
+    // Null whenever the grammar is unknown, the source is oversized or still
+    // streaming; the block then paints as plain mono text.
+    final highlighted = widget.closed
+        ? CodeHighlight.spanFor(
+            context,
+            code: source,
+            language: label,
+            base: mono,
+          )
+        : null;
 
     // Source code always reads left to right, even inside an RTL reply.
     return Directionality(

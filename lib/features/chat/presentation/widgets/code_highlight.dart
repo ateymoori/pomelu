@@ -123,7 +123,7 @@ abstract final class CodeHighlight {
   static final Highlight _highlight = Highlight()
     ..registerLanguages(_languages);
 
-  static final Map<(String, String, Brightness), TextSpan> _cache = {};
+  static final Map<(String, String, Brightness, bool), TextSpan> _cache = {};
 
   /// The grammar name for a fence info string, or null when we have none.
   ///
@@ -219,8 +219,12 @@ abstract final class CodeHighlight {
     final grammar = resolve(language);
     if (grammar == null || grammar == 'plaintext') return null;
 
-    final brightness = Theme.of(context).brightness;
-    final key = (code, grammar, brightness);
+    final key = (
+      code,
+      grammar,
+      Theme.of(context).brightness,
+      MediaQuery.highContrastOf(context),
+    );
     final hit = _cache[key];
     if (hit != null) return TextSpan(style: base, children: [hit]);
 

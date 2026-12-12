@@ -169,7 +169,7 @@ class _MarkdownBodyState extends State<MarkdownBody> {
       textDirection: _direction,
       onLinkTap: (url, _) => MarkdownLinks.open(context, url),
       codeBuilder: (context, name, code, closed) =>
-          CodeBlock(code: code, language: name),
+          CodeBlock(code: code, language: name, closed: closed),
       imageBuilder: (context, url, width, height) => MarkdownImage(
         url: url,
         alt: alts[url] ?? '',
