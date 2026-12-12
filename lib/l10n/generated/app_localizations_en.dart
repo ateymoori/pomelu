@@ -1632,6 +1632,114 @@ class AppLocalizationsEn extends AppLocalizations {
   String get botEditPicture => 'Picture';
 
   @override
+  String get callAction => 'Voice call';
+
+  @override
+  String get callActionActive => 'Back to the voice call';
+
+  @override
+  String get callTitle => 'Hermes voice';
+
+  @override
+  String get callConnecting => 'Connecting…';
+
+  @override
+  String get callReconnecting => 'Reconnecting…';
+
+  @override
+  String get callListening => 'Listening';
+
+  @override
+  String get callThinking => 'Thinking…';
+
+  @override
+  String get callSpeaking => 'Speaking';
+
+  @override
+  String get callWorking => 'Working on it…';
+
+  @override
+  String get callMicSilenced => 'Another app is using the microphone';
+
+  @override
+  String get callMute => 'Mute';
+
+  @override
+  String get callUnmute => 'Unmute';
+
+  @override
+  String get callUseEarpiece => 'Use the earpiece';
+
+  @override
+  String get callUseSpeaker => 'Use the speaker';
+
+  @override
+  String get callHangUp => 'End call';
+
+  @override
+  String get callLeave => 'Back to the chat; the call goes on';
+
+  @override
+  String get callNoticeTitle => 'Voice call with Hermes';
+
+  @override
+  String get callNoticeBody => 'The microphone is on. Tap to return.';
+
+  @override
+  String get callEndMicDenied => 'A voice call needs the microphone';
+
+  @override
+  String get callEndMicBlocked => 'Microphone access is off for Pomelu';
+
+  @override
+  String get callEndMicBusy => 'The microphone is in use by another app';
+
+  @override
+  String get callEndUnavailable =>
+      'Voice calls are no longer available on this server';
+
+  @override
+  String get callEndServerSignIn =>
+      'Voice sign-in on the Hermes server has expired';
+
+  @override
+  String get callEndProvider => 'The voice service did not answer. Try again.';
+
+  @override
+  String get callEndLimit => 'Voice limit reached. Try again later.';
+
+  @override
+  String get callEndVoiceMode =>
+      'Voice calls do not work in this server\'s voice mode';
+
+  @override
+  String get callEndServerSettings =>
+      'The server\'s voice settings need attention';
+
+  @override
+  String get callEndNotAllowed =>
+      'This server does not allow voice calls from the app';
+
+  @override
+  String get callEndNetwork => 'Could not reach the server. The call ended.';
+
+  @override
+  String get callEndConnectionLost =>
+      'The connection was lost. The call ended.';
+
+  @override
+  String get callEndPhoneCall => 'The voice call ended for a phone call';
+
+  @override
+  String get callEndSignedOut => 'The voice call ended: you signed out';
+
+  @override
+  String get callEndServerChanged => 'The voice call ended: the server changed';
+
+  @override
+  String get callEndFailed => 'The voice call could not go on';
+
+  @override
   String get screenAction => 'Screen';
 
   @override

@@ -69,6 +69,10 @@ dependencies:
   # Bot Screen: noVNC (bundled in assets/bot_screen) in a web view
   webview_flutter: ^4.14.1
 
+  # Voice call (Hermes Talk): WebRTC to the Realtime provider; Android's
+  # audio routing (AudioSwitch). iOS links it but never opens it yet.
+  flutter_webrtc: ^1.7.0
+
   # The app icon's menu: a chat per bot
   quick_actions: ^1.1.1
 

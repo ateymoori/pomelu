@@ -171,4 +171,10 @@ class Spacing {
 
   /// The Screen page's floating controls, at most.
   final double screenControlsWidth = 480;
+
+  /// The voice call page's round controls (mute, speaker, end).
+  final double callButton = 64;
+
+  /// The voice call page's pulsing voice mark.
+  final double callMark = 120;
 }

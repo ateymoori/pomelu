@@ -209,6 +209,10 @@ abstract final class AppConfig {
   /// A take stops by itself after this long, and is kept.
   static const Duration maxVoiceTake = Duration(minutes: 10);
 
+  /// A voice call whose network dropped waits this long for it to come back
+  /// by itself, then dials again with a fresh session.
+  static const Duration callRecoverGrace = Duration(seconds: 8);
+
   /// A voice note is AAC in an MPEG-4 file.
   static const String voiceNoteMime = 'audio/mp4';
   static const String voiceNoteExtension = 'm4a';

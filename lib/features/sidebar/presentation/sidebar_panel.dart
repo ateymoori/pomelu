@@ -13,6 +13,7 @@ import '../../../core/utils/l10n_ext.dart';
 import '../../../hermes/client/connection_state.dart';
 import '../../chat/domain/chat_target.dart';
 import '../../connection/presentation/connection_providers.dart';
+import '../../voice_call/presentation/talk_capability.dart';
 import 'sidebar_providers.dart';
 import 'sidebar_state.dart';
 import 'widgets/bot_roster.dart';
@@ -60,7 +61,10 @@ class SidebarPanel extends ConsumerWidget {
     final l10n = context.l10n;
     final spacing = context.spacing;
     final configured = ref.watch(gatewayConfigProvider) != null;
-    Future<void> refresh() => ref.read(profilesProvider.notifier).refresh();
+    Future<void> refresh() => Future.wait([
+      ref.read(profilesProvider.notifier).refresh(),
+      ref.read(talkCapabilityProvider.notifier).refresh(),
+    ]);
     void open(String location) {
       onNavigate?.call();
       unawaited(context.push<void>(location));

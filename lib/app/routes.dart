@@ -20,4 +20,7 @@ abstract final class Routes {
 
   static String screenPath(String profile) =>
       '/screen/${Uri.encodeComponent(profile)}';
+
+  /// The voice call page, over the chat.
+  static const String call = '/call';
 }

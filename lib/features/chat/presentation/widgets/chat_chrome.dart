@@ -9,6 +9,7 @@ import '../../../../core/ui/ui.dart';
 import '../../../../core/utils/l10n_ext.dart';
 import '../../../bot_details/presentation/widgets/bot_details_sheet.dart';
 import '../../../bot_screen/presentation/widgets/screen_action.dart';
+import '../../../voice_call/presentation/widgets/call_action.dart';
 import '../../domain/chat_target.dart';
 import '../../domain/model_catalog.dart';
 import '../chat_controller.dart';
@@ -17,7 +18,8 @@ import 'message_search.dart';
 
 /// The chat pane's header: the bot's name over its model in a glass
 /// capsule that opens the bot's details, then hidden messages, the context
-/// ring, the bot's screen (when it has one) and find as glass buttons, in
+/// ring, the bot's screen (when it has one), a voice call (when the server
+/// takes one) and find as glass buttons, in
 /// the reading column. It has no bar: the transcript scrolls on under the
 /// floating glass. On a narrow pane (by the pane's width, not the window's)
 /// hidden messages and the screen fold into one overflow menu.
@@ -70,6 +72,7 @@ class ChatTopActions extends StatelessWidget {
                   ),
                 ),
                 SizedBox(width: spacing.sm),
+                const CallAction(),
                 if (compact) ...[
                   ContextMeterAction(target: target),
                   _MoreActions(target: target),

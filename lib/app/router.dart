@@ -9,6 +9,7 @@ import '../features/chat/presentation/chat_shell_screen.dart';
 import '../features/settings/presentation/connect_guide_page.dart';
 import '../features/settings/presentation/settings_screen.dart';
 import '../features/share/presentation/share_target_screen.dart';
+import '../features/voice_call/presentation/call_page.dart';
 import 'route_observer.dart';
 import 'routes.dart';
 
@@ -72,6 +73,7 @@ GoRouter appRouter(Ref ref) {
       _fullScreen(Routes.settings, const SettingsScreen()),
       _fullScreen(Routes.connectGuide, const ConnectGuidePage()),
       _fullScreen(Routes.share, const ShareTargetScreen()),
+      _fullScreen(Routes.call, const CallPage()),
       GoRoute(
         path: Routes.screen,
         pageBuilder: (context, state) => _fullScreenPage(

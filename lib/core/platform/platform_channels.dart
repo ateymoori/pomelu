@@ -1,7 +1,7 @@
 import '../config/app_config.dart';
 
 /// The app's own platform channels. The same names are spelled in
-/// `android/.../MainActivity.kt` (share, service, shortcuts, push) and
+/// `android/.../MainActivity.kt` (share, service, shortcuts, push, call) and
 /// `ios/Runner/` (`ShareBridge.swift`: the share pair; `AppDelegate.swift`:
 /// reduce transparency, shortcuts; `PushBridge.swift`: the push pair); change
 /// them together.
@@ -30,4 +30,13 @@ abstract final class PlatformChannels {
 
   /// Push: `{type: token}` and `{type: tap, bot}`.
   static const String pushEvents = '${AppConfig.appId}/push/events';
+
+  /// Voice call (Android): `microphone` (asks; `granted`, `denied`,
+  /// `blocked`), `start {title, body, hangUp}` (the microphone foreground
+  /// service and its row), `stop`.
+  static const String call = '${AppConfig.appId}/call';
+
+  /// Voice call: `{type: hangUp}` (the row's button), `{type: phoneCall}`,
+  /// `{type: micSilenced, silenced}`.
+  static const String callEvents = '${AppConfig.appId}/call/events';
 }

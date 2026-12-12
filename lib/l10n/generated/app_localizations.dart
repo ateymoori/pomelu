@@ -2776,6 +2776,210 @@ abstract class AppLocalizations {
   /// **'Picture'**
   String get botEditPicture;
 
+  /// Chat header button that starts a voice call with the server's Hermes (the Hermes Talk plugin). Shown only when the server has it.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice call'**
+  String get callAction;
+
+  /// Chat header button while a voice call runs: opens the call page again.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the voice call'**
+  String get callActionActive;
+
+  /// Title of the voice call page.
+  ///
+  /// In en, this message translates to:
+  /// **'Hermes voice'**
+  String get callTitle;
+
+  /// No description provided for @callConnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Connecting…'**
+  String get callConnecting;
+
+  /// No description provided for @callReconnecting.
+  ///
+  /// In en, this message translates to:
+  /// **'Reconnecting…'**
+  String get callReconnecting;
+
+  /// No description provided for @callListening.
+  ///
+  /// In en, this message translates to:
+  /// **'Listening'**
+  String get callListening;
+
+  /// No description provided for @callThinking.
+  ///
+  /// In en, this message translates to:
+  /// **'Thinking…'**
+  String get callThinking;
+
+  /// No description provided for @callSpeaking.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaking'**
+  String get callSpeaking;
+
+  /// Voice call status while Hermes runs a tool for the voice.
+  ///
+  /// In en, this message translates to:
+  /// **'Working on it…'**
+  String get callWorking;
+
+  /// No description provided for @callMicSilenced.
+  ///
+  /// In en, this message translates to:
+  /// **'Another app is using the microphone'**
+  String get callMicSilenced;
+
+  /// No description provided for @callMute.
+  ///
+  /// In en, this message translates to:
+  /// **'Mute'**
+  String get callMute;
+
+  /// No description provided for @callUnmute.
+  ///
+  /// In en, this message translates to:
+  /// **'Unmute'**
+  String get callUnmute;
+
+  /// No description provided for @callUseEarpiece.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the earpiece'**
+  String get callUseEarpiece;
+
+  /// No description provided for @callUseSpeaker.
+  ///
+  /// In en, this message translates to:
+  /// **'Use the speaker'**
+  String get callUseSpeaker;
+
+  /// No description provided for @callHangUp.
+  ///
+  /// In en, this message translates to:
+  /// **'End call'**
+  String get callHangUp;
+
+  /// Spoken label of the voice call page's close button: the page closes, the call does not.
+  ///
+  /// In en, this message translates to:
+  /// **'Back to the chat; the call goes on'**
+  String get callLeave;
+
+  /// Title of the ongoing notification row while a voice call runs.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice call with Hermes'**
+  String get callNoticeTitle;
+
+  /// No description provided for @callNoticeBody.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone is on. Tap to return.'**
+  String get callNoticeBody;
+
+  /// No description provided for @callEndMicDenied.
+  ///
+  /// In en, this message translates to:
+  /// **'A voice call needs the microphone'**
+  String get callEndMicDenied;
+
+  /// No description provided for @callEndMicBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Microphone access is off for Pomelu'**
+  String get callEndMicBlocked;
+
+  /// No description provided for @callEndMicBusy.
+  ///
+  /// In en, this message translates to:
+  /// **'The microphone is in use by another app'**
+  String get callEndMicBusy;
+
+  /// No description provided for @callEndUnavailable.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice calls are no longer available on this server'**
+  String get callEndUnavailable;
+
+  /// No description provided for @callEndServerSignIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice sign-in on the Hermes server has expired'**
+  String get callEndServerSignIn;
+
+  /// No description provided for @callEndProvider.
+  ///
+  /// In en, this message translates to:
+  /// **'The voice service did not answer. Try again.'**
+  String get callEndProvider;
+
+  /// No description provided for @callEndLimit.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice limit reached. Try again later.'**
+  String get callEndLimit;
+
+  /// No description provided for @callEndVoiceMode.
+  ///
+  /// In en, this message translates to:
+  /// **'Voice calls do not work in this server\'s voice mode'**
+  String get callEndVoiceMode;
+
+  /// No description provided for @callEndServerSettings.
+  ///
+  /// In en, this message translates to:
+  /// **'The server\'s voice settings need attention'**
+  String get callEndServerSettings;
+
+  /// No description provided for @callEndNotAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'This server does not allow voice calls from the app'**
+  String get callEndNotAllowed;
+
+  /// No description provided for @callEndNetwork.
+  ///
+  /// In en, this message translates to:
+  /// **'Could not reach the server. The call ended.'**
+  String get callEndNetwork;
+
+  /// No description provided for @callEndConnectionLost.
+  ///
+  /// In en, this message translates to:
+  /// **'The connection was lost. The call ended.'**
+  String get callEndConnectionLost;
+
+  /// No description provided for @callEndPhoneCall.
+  ///
+  /// In en, this message translates to:
+  /// **'The voice call ended for a phone call'**
+  String get callEndPhoneCall;
+
+  /// No description provided for @callEndSignedOut.
+  ///
+  /// In en, this message translates to:
+  /// **'The voice call ended: you signed out'**
+  String get callEndSignedOut;
+
+  /// No description provided for @callEndServerChanged.
+  ///
+  /// In en, this message translates to:
+  /// **'The voice call ended: the server changed'**
+  String get callEndServerChanged;
+
+  /// No description provided for @callEndFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'The voice call could not go on'**
+  String get callEndFailed;
+
   /// Chat header button and menu row that open the bot's screen: its own desktop, which it uses with its computer and browser tools.
   ///
   /// In en, this message translates to:
