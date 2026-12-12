@@ -16,22 +16,12 @@ mixin _Opening on _$ChatController, _Session {
 
   Future<void> _openOnce(_Run run) async {
     try {
-      if (!run.client.isConnected) {
-        final up = await run.client.states
-            .firstWhere(
-              (s) => s is Connected,
-              orElse: () => const Disconnected(),
-            )
-            .timeout(HermesTimeouts.wsConnect);
-        if (up is! Connected) throw NetworkFailure.notConnected;
-      }
+      await run.client.whenConnected(timeout: HermesTimeouts.wsConnect);
       if (!run.live) return;
       final generation = run.generation;
       await _bind(run, await _openBotChat(run), expected: generation);
     } on HermesFailure catch (e) {
       _openFailed(run, e);
-    } on TimeoutException {
-      _openFailed(run, NetworkFailure.notConnected);
     } on Object catch (e, st) {
       // A bug must not leave the chat loading for ever.
       log.e('opening the chat failed', error: e, stackTrace: st);
