@@ -66,8 +66,10 @@ abstract class ChatState with _$ChatState {
   /// Bound and loaded.
   bool get isReady => runtimeId.isNotEmpty && !loading;
 
-  /// Weaker than [isReady] on purpose: work typed offline is queued.
-  bool get canCompose => !loading;
+  /// Weaker than [isReady] on purpose: work typed offline is queued. With
+  /// no gateway set up there is nowhere to queue it.
+  bool get canCompose =>
+      !loading && !identical(error, NetworkFailure.notConfigured);
 
   bool get canDeliver => isReady && online;
 

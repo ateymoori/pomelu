@@ -40,7 +40,6 @@ class Composer extends ConsumerStatefulWidget {
   const Composer({
     required this.target,
     required this.botName,
-    required this.enabled,
     required this.running,
     super.key,
     this.seed,
@@ -48,9 +47,6 @@ class Composer extends ConsumerStatefulWidget {
 
   final ChatTarget target;
   final String botName;
-
-  /// False while the session opens.
-  final bool enabled;
 
   /// A turn runs: send becomes stop.
   final bool running;
@@ -121,7 +117,7 @@ class _ComposerState extends ConsumerState<Composer> with _ComposerInput {
     final recording = _recording;
     final hasContent = _text.text.trim().isNotEmpty || attachments.isNotEmpty;
     // Composing works with the socket down: an offline turn is queued.
-    final active = (widget.enabled || state.canCompose) && !transcribing;
+    final active = state.canCompose && !transcribing;
     final showPalette =
         attachments.isEmpty &&
         SlashCommand.isNameQuery(_text.text) &&

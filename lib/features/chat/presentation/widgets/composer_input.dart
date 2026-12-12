@@ -21,8 +21,7 @@ mixin _ComposerInput on ConsumerState<Composer> {
   /// As the send button: composing works offline (a queued turn), not
   /// while a voice message is turned into words.
   bool get _active =>
-      (widget.enabled ||
-          ref.read(chatControllerProvider(widget.target)).canCompose) &&
+      ref.read(chatControllerProvider(widget.target)).canCompose &&
       !ref.read(composerDraftControllerProvider(widget.target)).transcribing;
 
   void _snack(String message) => AppSnacks.of(context).show(message);

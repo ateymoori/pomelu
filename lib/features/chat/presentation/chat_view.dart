@@ -205,17 +205,16 @@ class _ChatViewState extends ConsumerState<ChatView> {
             ),
             Consumer(
               builder: (context, ref, _) {
-                final flags = ref.watch(
+                final running = ref.watch(
                   chatControllerProvider(widget.target)
-                      .select((s) => (ready: s.isReady, running: s.running)),
+                      .select((s) => s.running),
                 );
                 return Composer(
                   // One composer per chat, with its own draft.
                   key: ValueKey(widget.target),
                   target: widget.target,
                   botName: botName,
-                  enabled: flags.ready,
-                  running: flags.running,
+                  running: running,
                   seed: _seed,
                 );
               },

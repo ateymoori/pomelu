@@ -44,6 +44,11 @@ void main() {
         container.read(chatControllerProvider(target)).error,
         isA<NetworkFailure>(),
       );
+      expect(
+        container.read(chatControllerProvider(target)).canCompose,
+        isFalse,
+        reason: 'nowhere to queue what is typed',
+      );
       expect(await c.send('hello'), isFalse);
       await c.stop();
       await c.runSlash(SlashCommand.restart);
@@ -53,6 +58,23 @@ void main() {
       await expectLater(c.modelOptions(), throwsA(isA<NetworkFailure>()));
     },
   );
+
+  test('a stop the gateway never ends frees the chat and sends what '
+      'waited behind it', () {
+    fakeAsync((time) {
+      final rig = bootChat();
+      time.elapse(Duration.zero);
+      rig.client.emit(ev(EventNames.messageStart));
+      time.elapse(Duration.zero);
+      unawaited(chatOf(rig).send('next'));
+      unawaited(chatOf(rig).stop());
+      time.elapse(Duration.zero);
+      expect(rig.api.prompts, isEmpty);
+      time.elapse(AppConfig.interruptGrace);
+      expect(stateOf(rig).stopRequested, isFalse);
+      expect(rig.api.prompts, ['next'], reason: 'the queued turn went out');
+    });
+  });
 
   group('letting go of the session while the app is away', () {
     late TestWidgetsFlutterBinding binding;
