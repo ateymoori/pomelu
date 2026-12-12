@@ -68,7 +68,7 @@ class _Replay {
       _lastSeq[ev.sessionId] = seq;
     }
     if (ev.type == EventNames.requestCancel) _c.requests.cancel(ev.text('id'));
-    _c.noteExecutionGeneration(ev.sessionId, ev['execution_generation']);
+    _c.noteSession(ev.sessionId, ev.payload);
     _emit(ev);
   }
 
@@ -194,14 +194,8 @@ class _Replay {
 
   Future<void> _rebind(String id, int generation) async {
     try {
-      final snapshot = await _retryOnce(
-        generation,
-        () => _c.call(HermesMethods.sessionActivate, {
-          'session_id': id,
-          'cols': HermesLimits.terminalCols,
-          'omit_messages': true,
-        }),
-      );
+      final snapshot = await _retryOnce(generation, () => _activate(id));
+      _c.noteSession(id, snapshot);
       _c.requests.replay(id, snapshot['open_requests']);
     } on ServerFailure catch (e) {
       _c.requests.replay(id, const <Object?>[]);
@@ -210,6 +204,22 @@ class _Replay {
       if (!_current(generation)) rethrow;
       _c.log('rebind timed out for $id', e);
       _lost(id, null, e.message);
+    }
+  }
+
+  /// Rebinds [id] to this socket. A canonical gateway (Hermes 1.0.3+)
+  /// does it with `session.resume`; the params are the same.
+  Future<Map<String, dynamic>> _activate(String id) async {
+    final params = {
+      'session_id': id,
+      'cols': HermesLimits.terminalCols,
+      'omit_messages': true,
+    };
+    try {
+      return await _c.call(HermesMethods.sessionActivate, params);
+    } on ServerFailure catch (e) {
+      if (e.rpcCode != HermesProtocol.errMethodNotFound) rethrow;
+      return _c.call(HermesMethods.sessionResume, params);
     }
   }
 

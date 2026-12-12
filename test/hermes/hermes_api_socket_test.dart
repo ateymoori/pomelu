@@ -99,6 +99,51 @@ void main() {
     expect(sent('session.interrupt'), containsPair('execution_generation', 4));
   });
 
+  test('a canonical gateway: title, archive, undo and close go through '
+      'session.mutate and session.detach', () async {
+    const unknown = RpcError(-32601, 'unknown method');
+    for (final m in [
+      'session.title',
+      'session.archive',
+      'session.undo',
+      'session.close',
+    ]) {
+      gateway.rpc[m] = (_) => unknown;
+    }
+    gateway.rpc['session.resume'] = (p) => RpcResult({
+      'session_id': 'rt-1',
+      'revision': 7,
+      'execution_generation': 2,
+      'subscription_id': 'sub-1',
+      if (p['omit_messages'] != true)
+        'messages': [
+          {'role': 'user', 'row_id': 11},
+          {'role': 'assistant', 'row_id': 12},
+        ],
+    });
+
+    await api.setTitle('rt-1', 'Bot Chat');
+    final rename = sent('session.mutate');
+    expect(rename['request_id'], isA<String>());
+    expect(rename..remove('request_id'), {
+      'session_id': 'rt-1',
+      'expected_revision': 7,
+      'operation': 'rename',
+      'payload': {'title': 'Bot Chat'},
+    });
+    await api.archiveSession(sessionId: 'rt-1', profile: 'nova');
+    expect(sent('session.mutate')['payload'], {'archived': true});
+    expect(await api.undoLastTurn('rt-1'), 1);
+    expect(sent('session.mutate'), containsPair('expected_generation', 2));
+    expect(sent('session.mutate')['payload'], {'target_message_id': 11});
+
+    await api.closeSession('rt-1');
+    expect(sent('session.detach'), {
+      'session_id': 'rt-1',
+      'subscription_id': 'sub-1',
+    });
+  });
+
   test('a refusal that names the session or no keys is not retried', () async {
     gateway.rpc['session.create'] = (_) => const RpcError(
       4001,

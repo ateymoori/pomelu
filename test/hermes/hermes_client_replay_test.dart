@@ -219,6 +219,16 @@ void main() {
     });
   });
 
+  test('a canonical gateway rebinds with session.resume', () {
+    fakeAsync((async) {
+      net.rpc['session.activate'] = (_) =>
+          const RpcError(-32601, 'unknown method');
+      connect(async);
+      expect(net.connections.single.methods, contains('session.resume'));
+      expect(types(), isNot(contains(SyntheticEvents.sessionLost)));
+    });
+  });
+
   group('open questions', () {
     final fx = fixtureMap('server_requests.json');
     final frames = fx['frames'] as Map<String, dynamic>;

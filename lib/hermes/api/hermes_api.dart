@@ -2,6 +2,8 @@ import 'dart:convert';
 import 'dart:io' show HttpHeaders;
 import 'dart:typed_data';
 
+import 'package:uuid/uuid.dart';
+
 import '../client/hermes_client.dart';
 import '../hermes_constants.dart';
 import '../hermes_failure.dart';
@@ -25,6 +27,7 @@ import '../models/session_summary.dart';
 import '../models/talk.dart';
 import '../rpc/json_offload.dart';
 
+part 'canonical_sessions.dart';
 part 'dashboard_routes.dart';
 part 'media_routes.dart';
 part 'model_routes.dart';
@@ -37,6 +40,7 @@ part 'talk_routes.dart';
 /// malformed row of a list is left out (and logged); the rest still load.
 class HermesApi
     with
+        _CanonicalSessions,
         _DashboardRoutes,
         _MediaRoutes,
         _ModelRoutes,
@@ -142,7 +146,17 @@ class HermesApi
   /// Ends this app's hold on a live session; the stored chat stays and
   /// resumes later.
   Future<void> closeSession(String runtimeId) async {
-    await _client.call(HermesMethods.sessionClose, {'session_id': runtimeId});
+    final subscription = _client.subscriptionId(runtimeId);
+    _client.forgetSession(runtimeId);
+    await _orCanonical(
+      () => _client.call(HermesMethods.sessionClose, {'session_id': runtimeId}),
+      () async => subscription == null
+          ? const <String, dynamic>{}
+          : _client.call(HermesMethods.sessionDetach, {
+              'session_id': runtimeId,
+              'subscription_id': subscription,
+            }),
+    );
   }
 
   /// Whether the live session still has work that reports back into it: a
@@ -186,12 +200,23 @@ class HermesApi
 
   /// Drops the last user turn and all after it from an idle session;
   /// returns how many rows went.
-  Future<int> undoLastTurn(String runtimeId) async {
-    final res = await _client.call(HermesMethods.sessionUndo, {
-      'session_id': runtimeId,
-    });
-    return const LooseInt().fromJson(res['removed']);
-  }
+  Future<int> undoLastTurn(String runtimeId) => _orCanonical(
+    () async => const LooseInt().fromJson(
+      (await _client.call(HermesMethods.sessionUndo, {
+        'session_id': runtimeId,
+      }))['removed'],
+    ),
+    () async {
+      final done = await _mutate(
+        runtimeId,
+        'rewind',
+        _CanonicalSessions._lastTurn,
+        fenced: true,
+        withMessages: true,
+      );
+      return done == null ? 0 : 1;
+    },
+  );
 
   /// The transcript of a live session.
   Future<List<SessionMessage>> history(String runtimeId) async {
@@ -205,10 +230,13 @@ class HermesApi
   /// session holds [title].
   Future<void> setTitle(String runtimeId, String title) async {
     try {
-      await _client.call(HermesMethods.sessionTitle, {
-        'session_id': runtimeId,
-        'title': title,
-      });
+      await _orCanonical(
+        () => _client.call(HermesMethods.sessionTitle, {
+          'session_id': runtimeId,
+          'title': title,
+        }),
+        () => _mutate(runtimeId, 'rename', (_) => {'title': title}),
+      );
     } on ServerFailure catch (e) {
       if (e.rpcCode == HermesProtocol.errTitleRejected &&
           e.message.contains(HermesProtocol.titleInUseMarker)) {
@@ -224,11 +252,14 @@ class HermesApi
     required String sessionId,
     required String profile,
     bool archived = true,
-  }) => _client.call(HermesMethods.sessionArchive, {
-    'session_id': sessionId,
-    'archived': archived,
-    'profile': profile,
-  });
+  }) => _orCanonical(
+    () => _client.call(HermesMethods.sessionArchive, {
+      'session_id': sessionId,
+      'archived': archived,
+      'profile': profile,
+    }),
+    () => _mutate(sessionId, 'archive', (_) => {'archived': archived}),
+  );
 
   /// The stored row of [storedId], live or not.
   Future<SessionSummary> storedSession({
@@ -295,9 +326,20 @@ class HermesApi
 
   /// Compacts a live session's context into a summary.
   Future<CompressResult> compress(String runtimeId) async => parseObject(
-    await _client.call(HermesMethods.sessionCompress, {
-      'session_id': runtimeId,
-    }, HermesTimeouts.compress),
+    await _orCanonical(
+      () => _client.call(HermesMethods.sessionCompress, {
+        'session_id': runtimeId,
+      }, HermesTimeouts.compress),
+      () async =>
+          await _mutate(
+            runtimeId,
+            'compress',
+            (_) => const {},
+            fenced: true,
+            timeout: HermesTimeouts.compress,
+          ) ??
+          const {},
+    ),
     CompressResult.fromJson,
     what: 'compress result',
   );
@@ -354,10 +396,7 @@ class HermesApi
     if (resume.sessionId.isEmpty) {
       throw const ProtocolFailure('the gateway answered without a session id');
     }
-    _client.noteExecutionGeneration(
-      resume.sessionId,
-      res['execution_generation'],
-    );
+    _client.noteSession(resume.sessionId, res);
     return resume;
   }
 

@@ -196,6 +196,21 @@ the method does not take fails the call with `4001` and `data: {reason:
 go once more without the named keys (never `session_id` or `profile`), so
 the keys older gateways need (`cols`, `parent_session_id`) stay.
 
+The same gateways relay sessions to a runtime that no longer serves some
+session verbs (`-32601`). The app tries the old verb first, then:
+
+| Old verb | Canonical gateway |
+|---|---|
+| `session.title`, `session.archive` | `session.mutate {session_id, request_id, expected_revision, operation: rename\|archive, payload: {title}\|{archived}}` |
+| `session.compress`, `session.undo` | `session.mutate` `compress {}` / `rewind {target_message_id}` (the newest user row), plus `expected_generation` |
+| `session.close` | `session.detach {session_id, subscription_id}` (none known: nothing) |
+| `session.activate` (rebind) | `session.resume` with the same params |
+
+The fences (`revision`, `execution_generation`) come from a fresh
+`session.resume {session_id, omit_messages: true}` right before each
+mutate, as Hermes's own clients read them; `subscription_id` from the
+create or resume answer.
+
 | Purpose | Call |
 |---|---|
 | bots | `profiles.list {include_sessions: true}`; avatar `profiles.get_asset {name, asset: "avatar"}` |

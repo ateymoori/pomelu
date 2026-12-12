@@ -98,6 +98,7 @@ class HermesClient {
 
   final _events = StreamController<GatewayEvent>.broadcast();
   final Map<String, int> _generations = {};
+  final Map<String, String> _subscriptions = {};
   final _states = StreamController<HermesConnectionState>.broadcast();
   HermesConnectionState _state = const Disconnected();
   bool _disposed = false;
@@ -164,19 +165,33 @@ class HermesClient {
   void watchSession(String runtimeId) => _replay.watchSession(runtimeId);
 
   /// Undoes [watchSession].
-  void unwatchSession(String runtimeId) {
-    _replay.unwatchSession(runtimeId);
-    _generations.remove(runtimeId);
-  }
+  void unwatchSession(String runtimeId) => _replay.unwatchSession(runtimeId);
 
   /// The number of the newest turn of [runtimeId] (`execution_generation`);
-  /// null until a strict gateway reports one. Its `session.interrupt` needs
-  /// it.
+  /// null until a canonical gateway (Hermes 1.0.3+) reports one. Its
+  /// `session.interrupt` needs it.
   int? executionGeneration(String runtimeId) => _generations[runtimeId];
 
-  /// Keeps [raw] as the newest turn number of [runtimeId] when it is one.
-  void noteExecutionGeneration(String runtimeId, Object? raw) {
-    if (raw is int && runtimeId.isNotEmpty) _generations[runtimeId] = raw;
+  /// This socket's subscription to [runtimeId] on a canonical gateway; its
+  /// `session.detach` needs it.
+  String? subscriptionId(String runtimeId) => _subscriptions[runtimeId];
+
+  /// Keeps the turn number and subscription a create, resume or event of
+  /// [runtimeId] carries.
+  void noteSession(String runtimeId, Map<String, dynamic>? fields) {
+    if (runtimeId.isEmpty || fields == null) return;
+    if (fields['execution_generation'] case final int generation) {
+      _generations[runtimeId] = generation;
+    }
+    if (fields['subscription_id'] case final String id when id.isNotEmpty) {
+      _subscriptions[runtimeId] = id;
+    }
+  }
+
+  /// Drops what [noteSession] kept of a closed session.
+  void forgetSession(String runtimeId) {
+    _generations.remove(runtimeId);
+    _subscriptions.remove(runtimeId);
   }
 
   /// Looks for the new session token of an un-gated gateway (a restarted
