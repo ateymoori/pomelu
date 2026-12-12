@@ -115,11 +115,12 @@ class LinkTarget {
 
 /// Splits Markdown into renderable segments.
 abstract final class MarkdownSegments {
-  static final RegExp _detailsOpen = RegExp(
+  /// A `<details>` block opens or closes only on a line of its own.
+  static final RegExp detailsOpen = RegExp(
     r'^\s*<details(\s[^>]*)?>\s*$',
     caseSensitive: false,
   );
-  static final RegExp _detailsClose = RegExp(
+  static final RegExp detailsClose = RegExp(
     r'^\s*</details>\s*$',
     caseSensitive: false,
   );
@@ -158,7 +159,7 @@ abstract final class MarkdownSegments {
         buffer.writeln(line);
         continue;
       }
-      final open = _detailsOpen.firstMatch(line);
+      final open = detailsOpen.firstMatch(line);
       if (open != null) {
         final end = _matchingClose(lines, i);
         // A reply still streaming can end at `<details>`, with no body yet.
@@ -204,8 +205,8 @@ abstract final class MarkdownSegments {
   static int _matchingClose(List<String> lines, int from) {
     var depth = 0;
     for (var i = from; i < lines.length; i++) {
-      if (_detailsOpen.hasMatch(lines[i])) depth++;
-      if (_detailsClose.hasMatch(lines[i]) && --depth == 0) return i;
+      if (detailsOpen.hasMatch(lines[i])) depth++;
+      if (detailsClose.hasMatch(lines[i]) && --depth == 0) return i;
     }
     return lines.length;
   }

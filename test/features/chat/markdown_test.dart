@@ -64,6 +64,7 @@ void main() {
 
   test('a long reply is cut between blocks only, and nothing is lost', () {
     final source = [
+      'A reply may name the <details> tag in a sentence.\n',
       for (var i = 0; i < 40; i++) 'Paragraph $i with some words in it.\n',
       '```',
       for (var i = 0; i < 40; i++) 'code line $i',

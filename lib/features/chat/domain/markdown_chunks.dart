@@ -1,3 +1,5 @@
+import 'markdown_segments.dart';
+
 /// Follows fenced code blocks line by line, so every scanner that must leave
 /// code alone agrees on where a fence opens and closes: `` ``` `` or `~~~`,
 /// three or more, closed by as many of the same with nothing after.
@@ -43,11 +45,6 @@ typedef MarkdownChunk = ({String text, bool gap});
 abstract final class MarkdownChunks {
   static final RegExp _listItem = RegExp(r'^(?:[-*+]|\d{1,9}[.)])[ \t]');
   static final RegExp _heading = RegExp(r'^#{1,6}[ \t]');
-  static final RegExp _detailsOpen = RegExp('<details', caseSensitive: false);
-  static final RegExp _detailsClose = RegExp(
-    '</details>',
-    caseSensitive: false,
-  );
 
   /// Pieces of at least [target] characters, except the last. Joined with
   /// `\n` they are [source] again.
@@ -85,9 +82,11 @@ abstract final class MarkdownChunks {
       }
       size += line.length + 1;
       if (!fence.feed(line)) {
-        details += _detailsOpen.allMatches(line).length;
-        details -= _detailsClose.allMatches(line).length;
-        if (details < 0) details = 0;
+        // As the renderer reads them: a tag named inside a sentence is text.
+        if (MarkdownSegments.detailsOpen.hasMatch(line)) details++;
+        if (MarkdownSegments.detailsClose.hasMatch(line) && details > 0) {
+          details--;
+        }
       }
       prevBlank = blank;
       prevTable = trimmed.startsWith('|');
