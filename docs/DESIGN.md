@@ -189,11 +189,19 @@ bar (`selectedBar`) and a semibold name. Installed once above the navigator:
   iOS share suggestions), ranked by how often the user writes to them; one
   opens its chat with the share in the composer, skipping the picker.
 - **Voice call.** Full-screen page over the chat: a ⌄ glass button (back to
-  the chat; the call goes on), the voice mark (pulses while it speaks), the
-  title, one live status line (connecting, listening, thinking, speaking,
-  working, reconnecting; warning color when another app has the mic), then
-  mute, a red end button (`callButton`) and speaker/earpiece. It closes
-  itself when the call ends; the reason shows as a snack bar.
+  the chat; the call goes on), the orb (`CallOrb`: a solid disc with a
+  glyph and a soft halo; listening breathes, speaking sends rings out,
+  thinking and working turn an arc, connecting is dim; the halo swells with
+  the user's or the voice's loudness; still under reduced motion), the
+  title, the server's host, one live status line with the call's time, a
+  warning pill when another app has the mic, then three `CallControl`s
+  with names under them (`callButton` discs in a row at most
+  `callControlsWidth`): mute (lit when on), end (`callEnd` red) and the
+  audio route (speaker lit; a menu when a headset is there). Below
+  `callCompactHeight` the orb sits beside the controls. When the call ends
+  the page says why, with Close and Call again; after the user's own
+  hang-up it shows "Call ended" and the time, then closes. M mutes, Esc
+  leaves. The chat header's button is filled while a call runs.
 - **Chat.** No title bar and no slab: the bot's name over its model in a
   glass capsule (a tap opens bot details), then glass buttons for the
   hidden-messages eye (when any), context meter (the percent used, warning

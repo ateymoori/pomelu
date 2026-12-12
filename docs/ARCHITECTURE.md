@@ -123,7 +123,7 @@ third_party/         gpt_markdown 1.4.1, patched ("Pomelu patch"): table
 | `botSkillsProvider`, `botToolsetsProvider`, `botSoulProvider`, `botCronJobsProvider`, `cronJobActionsProvider` | bot details sheet |
 | `botScreenProvider(profile)`, `screenSessionProvider(profile)` | a bot's screen (status and control, kept by events); the open Screen page (viewer, stream, Take over, Hand back) |
 | `talkCapabilityProvider`, `voiceCallAvailableProvider` | the server's Hermes Talk status; the one flag behind the voice call button |
-| `voiceCallProvider`, `callPlatformProvider` | the one voice call (`CallState`); the phone's side of it (permission, service, signals, the WebRTC line) |
+| `voiceCallProvider`, `callPlatformProvider` | the one voice call (`CallState`, watched at the root by `CallHost`); the phone's side of it (permission, service, signals, audio routes, the WebRTC line) |
 | `platformInfoProvider` | which OS; providers pick platform parts from it |
 
 `keyValueStoreProvider` has no default: `main.dart` overrides it, and so does
