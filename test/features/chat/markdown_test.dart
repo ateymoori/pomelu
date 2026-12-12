@@ -1,5 +1,6 @@
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:dio/dio.dart';
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/rendering.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -183,7 +184,9 @@ void main() {
     expect(copied, 'void main() {}');
   });
 
-  testWidgets('a tap on inline code copies it', (tester) async {
+  testWidgets('a tap on inline code copies it; Android confirms it itself', (
+    tester,
+  ) async {
     String? copied;
     tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
       SystemChannels.platform,
@@ -198,10 +201,16 @@ void main() {
     await tester.tap(
       find.textContaining('Specify-AI', findRichText: true).first,
     );
-    await tester.pump();
+    await tester.pumpAndSettle();
     expect(copied, '~/Projects/Specify-AI');
-    expect(find.text('Copied'), findsOneWidget);
-  });
+    // Android says it with its own toast; iOS needs the app's.
+    expect(
+      find.text('Copied'),
+      defaultTargetPlatform == TargetPlatform.android
+          ? findsNothing
+          : findsOneWidget,
+    );
+  }, variant: const TargetPlatformVariant({.android, .iOS}));
 
   testWidgets('a disclosure the user opened stays open while the reply '
       'streams', (tester) async {

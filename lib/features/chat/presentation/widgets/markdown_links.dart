@@ -25,7 +25,10 @@ abstract final class MarkdownLinks {
       unawaited(_launchQuietly(launch, uri, url));
       return;
     }
-    unawaited(AppSnacks.of(context).copy(url, context.l10n.chatLinkCopied));
+    unawaited(
+      AppSnacks.of(context)
+          .copy(url, context.l10n.chatLinkCopied, explains: true),
+    );
   }
 
   static Future<void> _launchQuietly(

@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -80,9 +81,11 @@ class AppSnacks {
     );
   }
 
-  /// Puts [text] on the clipboard, then says [done].
-  Future<void> copy(String text, String done) async {
+  /// Puts [text] on the clipboard, then says [done]. Android confirms a
+  /// copy with its own toast, so there a plain [done] is not shown; one that
+  /// [explains] more than the copy (why a link did not open) always is.
+  Future<void> copy(String text, String done, {bool explains = false}) async {
     await Clipboard.setData(ClipboardData(text: text));
-    show(done);
+    if (explains || defaultTargetPlatform != TargetPlatform.android) show(done);
   }
 }
