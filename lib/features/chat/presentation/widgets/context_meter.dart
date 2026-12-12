@@ -11,6 +11,7 @@ import '../../../../hermes/events/event_payloads.dart';
 import '../../../../hermes/models/context_breakdown.dart';
 import '../../../connection/presentation/connection_providers.dart';
 import '../../domain/chat_target.dart';
+import '../../domain/slash_command.dart';
 import '../chat_controller.dart';
 import 'context_usage_sheet.dart';
 
@@ -86,7 +87,6 @@ class ContextMeterAction extends ConsumerWidget {
     final spacing = context.spacing;
     final fraction =
         usage.fraction ?? ref.watch(contextEstimateProvider(runtimeId)).value;
-    final api = ref.watch(hermesApiProvider);
     // The gap to the next button rides on this one: absent, so is the gap.
     return Padding(
       padding: EdgeInsetsDirectional.only(end: spacing.iconGap),
@@ -97,7 +97,9 @@ class ContextMeterAction extends ConsumerWidget {
         onPressed: () => showContextUsageSheet(
           context,
           usage: usage,
-          onCompact: api == null ? null : () => api.compress(runtimeId),
+          // As `/compact`: its outcome, a held lock too, shows in the chat.
+          onCompact: () =>
+              ref.read(chat.notifier).runSlash(SlashCommand.compact),
         ),
         child: SizedBox.square(
           key: const Key('context-meter'),
