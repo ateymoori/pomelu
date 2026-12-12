@@ -57,7 +57,8 @@ lib/
                      text, media URLs), model_routes.dart (model, effort),
                      dashboard_routes.dart (REST), profile_routes.dart
                      (bot changes), screen_routes.dart (`display.*`),
-                     push_routes.dart (phones, presence)
+                     push_routes.dart (phones, presence), talk_routes.dart
+                     (Hermes Talk plugin)
     auth/            AuthCredential (origin-bound), HermesAuth
     events/          GatewayEvent, EventNames, payload readers:
                      event_payloads.dart (notices, background results,
@@ -79,10 +80,14 @@ lib/
     bot_screen/      a bot's screen: status, the page's session, the web
                      view (noVNC), keyboard, header button
     notifications/   NotificationCenter, policy, gateway, "Stay connected"
+    voice_call/      Hermes Talk voice call (VOICE_CALL.md): detection, the
+                     call state machine, the Talk protocol, the WebRTC line,
+                     the Android call service bridge, header button and page
     share/           ShareIntakeService, share bridge, target picker
   l10n/              app_en.arb, generated/
-android/             MainActivity.kt (share bridge), SharedFiles.kt,
-                     ConnectionService.kt, BotShortcuts.kt,
+android/             MainActivity.kt (share bridge, call permission),
+                     SharedFiles.kt, ConnectionService.kt, CallService.kt,
+                     BotShortcuts.kt,
                      PomeluApplication.kt, PushBridge.kt, PushService.kt
 ios/                 Runner (AppDelegate, ShareBridge.swift, PushBridge.swift),
                      ShareExtension, NotificationService,
@@ -117,6 +122,8 @@ third_party/         gpt_markdown 1.4.1, patched ("Pomelu patch"): table
 | `notificationCenterProvider` + settings and permission providers | signals → notifications; "Stay connected" |
 | `botSkillsProvider`, `botToolsetsProvider`, `botSoulProvider`, `botCronJobsProvider`, `cronJobActionsProvider` | bot details sheet |
 | `botScreenProvider(profile)`, `screenSessionProvider(profile)` | a bot's screen (status and control, kept by events); the open Screen page (viewer, stream, Take over, Hand back) |
+| `talkCapabilityProvider`, `voiceCallAvailableProvider` | the server's Hermes Talk status; the one flag behind the voice call button |
+| `voiceCallProvider`, `callPlatformProvider` | the one voice call (`CallState`); the phone's side of it (permission, service, signals, the WebRTC line) |
 | `platformInfoProvider` | which OS; providers pick platform parts from it |
 
 `keyValueStoreProvider` has no default: `main.dart` overrides it, and so does
@@ -125,7 +132,8 @@ every test that builds a chat (`memoryStoreOverrides()`).
 Interfaces exist only at real seams: `KeyValueStore`, `SecretStore`,
 `WsConnection` (fake socket in tests), `MessageChannel`, `ConnectionService`
 (settings probe), `ShareBridge`, `NotificationGateway`,
-`ConnectionServiceController`, `ScreenSurface` (the Screen page's web view). Tests fake `HermesClient` and `HermesApi` with
+`ConnectionServiceController`, `ScreenSurface` (the Screen page's web view),
+`CallPlatform` and `RealtimeLink` (the voice call's phone side and WebRTC line). Tests fake `HermesClient` and `HermesApi` with
 `Fake implements` (`test/support/`).
 
 ## Platform layer
@@ -140,13 +148,15 @@ Only `PlatformInfo` asks which OS runs (`AppPlatform.android / ios / other`;
 | Push (`PushBridge`) | `ChannelPushBridge` ← `PushBridge.kt` (FCM token, the phone's key), `PushService.kt` opens and posts; Firebase starts from `BuildConfig` (`android/firebase.properties`, private) or not at all | `ChannelPushBridge` ← `PushBridge.swift` (APNs token); `NotificationService` extension opens and shows; `Shared/PushKey.swift` holds the key in the App Group | `NoPushBridge` |
 | Store review (`StoreReview`) | `PlayStoreReview` (`in_app_review`) | `NoStoreReview` | `NoStoreReview` |
 | "Stay connected" (`ConnectionServiceController`) | foreground service, `specialUse` | none; Settings hides the row | none |
+| Voice call (`CallPlatform`) | `AndroidCallPlatform` → `CallService.kt` (foreground service `microphone`, its row, audio signals) and `MainActivity.kt` (mic and Bluetooth permission); `flutter_webrtc` | `NoCallPlatform`: no button, no server check | `NoCallPlatform` |
 | Links | `app_links`, `pomelu://` intent filter, `flutter_deeplinking_enabled` false | `app_links`, `CFBundleURLTypes` `pomelu`, `FlutterDeepLinkingEnabled` false | `app_links` |
 | Gallery, geocoder, pickers | plugins (`gal`, `geocoding`, system pickers) | same plugins | fail softly |
 | App settings page | `openAppSettings` (geolocator) | same | — |
 | Bots for the system (`AppShortcuts`): app icon menu, share sheet's top row | `AndroidAppShortcuts` → `BotShortcuts.kt`: long-lived dynamic shortcuts with each bot's round avatar as Dart draws it (`shortcutIcon`); a pick opens `pomelu://chat?profile=`; also Direct Share targets (`res/xml/shortcuts.xml`), ranked by `reportShortcutUsed` on each send | `IosAppShortcuts`: quick actions (`quick_actions`, no picture: iOS takes only monochrome symbols) and share suggestions (`BotSuggestions` in `AppDelegate.swift` donates an `INSendMessageIntent` per bot, again on each send; `NSUserActivityTypes`, the extension's `IntentsSupported`) | `NoAppShortcuts` |
 
 Channel names: `PlatformChannels` (`se.royan.pomelu/share`, `.../share/events`,
-`.../connection_service`, `.../shortcuts`, `.../push`, `.../push/events`). Kotlin and Swift spell the same strings.
+`.../connection_service`, `.../shortcuts`, `.../push`, `.../push/events`,
+`.../call`, `.../call/events`). Kotlin and Swift spell the same strings.
 
 iOS build: Swift Package Manager only (`enable-swift-package-manager`; no
 Podfile, no CocoaPods). Targets: Runner (`se.royan.pomelu`), ShareExtension
@@ -160,7 +170,9 @@ plain http); `ITSAppUsesNonExemptEncryption`
 false.
 
 Android: `minSdk` 29, `targetSdk` 36 (pinned), `compileSdk` 37. No camera,
-media or storage permission (system pickers; plugin merges removed). Cleartext
+media or storage permission (system pickers; plugin merges removed). The
+voice call adds `FOREGROUND_SERVICE_MICROPHONE`, `MODIFY_AUDIO_SETTINGS`,
+`BLUETOOTH_CONNECT` (and `BLUETOOTH` up to API 30). Cleartext
 on (`network_security_config.xml`, system + user CAs). Backup off.
 `configChanges` covers fold, resize and density, so a posture change never
 recreates the activity. R8 uses the plugins' own keep rules, none of the

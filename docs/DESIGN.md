@@ -188,11 +188,18 @@ bar (`selectedBar`) and a semibold name. Installed once above the navigator:
   same bots join the system share sheet's top row (Android Direct Share,
   iOS share suggestions), ranked by how often the user writes to them; one
   opens its chat with the share in the composer, skipping the picker.
+- **Voice call.** Full-screen page over the chat: a ⌄ glass button (back to
+  the chat; the call goes on), the voice mark (pulses while it speaks), the
+  title, one live status line (connecting, listening, thinking, speaking,
+  working, reconnecting; warning color when another app has the mic), then
+  mute, a red end button (`callButton`) and speaker/earpiece. It closes
+  itself when the call ends; the reason shows as a snack bar.
 - **Chat.** No title bar and no slab: the bot's name over its model in a
   glass capsule (a tap opens bot details), then glass buttons for the
   hidden-messages eye (when any), context meter (the percent used, warning
-  and danger colors as it fills), screen (when the bot has
-  one), find. Below `headerWideMin` the eye and the screen fold into a ⋯
+  and danger colors as it fills), voice call (when the server's Hermes
+  Talk plugin can take one; a waveform with a dot during a call), screen
+  (when the bot has one), find. Below `headerWideMin` the eye and the screen fold into a ⋯
   menu, shown only when one of them is there. Assistant replies are
   Markdown across the column, no bubble (tables: as wide as the column with
   wrapped cells, sideways scroll only when whole words do not fit; rounded

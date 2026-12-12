@@ -183,6 +183,12 @@ No flow covers these:
   --remove-all`; iOS: stop the gateway), expect "Reconnecting…" or "Offline",
   restore it, expect "Connected" and queued turns going out.
 - Server killed and restarted with a new signing secret: silent re-sign-in.
+- Voice call (Android, a server with Hermes Talk ready): the header's phone
+  button shows; a call connects and answers; mute, speaker/earpiece, a wired
+  or Bluetooth headset; screen off and the row's "End call"; airplane mode
+  for 10 s (one redial, else "connection lost"); a phone call; deny the mic
+  twice ("Open settings"). Without the plugin, or with it not configured:
+  no button. Detail: `VOICE_CALL.md`.
 - Fold and unfold (emulator posture controls): no restart, text and scroll
   kept.
 - An image from the agent (`MEDIA:` or `@image:`) renders inline.

@@ -253,6 +253,20 @@ Events (session-less, every client, every bot of the process):
 lease}`), matched to a bot by `profile_key`. The gateway starts sending them
 once any client has called `display.status` in that process.
 
+## Hermes Talk (voice call)
+
+An optional plugin (hermes-talk, checked at 0.25.0), REST under
+`/api/plugins/hermes-talk/` with the dashboard's own auth; not
+profile-scoped. Detection, the WebRTC leg and every corner case:
+`VOICE_CALL.md`.
+
+| Purpose | Call |
+|---|---|
+| ready? | `GET status` → `{ok, configured, source, detail, model, voice, voiceMode, voices, version, agentLoop, ...}`; 404 without the plugin |
+| session | `POST session {}` → `{ok, clientSecret, expiresAt, offerUrl, model, voice, authSource, voiceMode}`; 503 auth lane, 502 provider, 409 voice mode, 400 settings |
+| tool | `POST tool {name, arguments}` → `{ok, output}` (a failed tool still 200; an unknown name 400) |
+| runs | `GET runs` → `{ok, runs: [{runId, kind, status, output, ...}]}` |
+
 ## Events
 
 Reduced into the chat (`ChatReducer`): `message.start`, `message.delta

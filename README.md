@@ -89,6 +89,10 @@ https://github.com/user-attachments/assets/26f26178-d87c-4ea2-8e9b-badebdbd9699
   touch, keyboard, paste and drag and drop, then hand it back. Needs a Linux
   gateway host with [Bot Screen](https://hermes-agent.nousresearch.com/docs/user-guide/features/bot-screen)
   set up.
+- **Voice call** (Android): talk live with your Hermes, tools included, when
+  the gateway has the [Hermes Talk](https://github.com/TheSmokeDev/hermes-talk)
+  plugin ready (native voice mode). The phone's audio goes straight to the
+  voice provider the plugin uses (OpenAI Realtime), over WebRTC.
 - **Notifications** for replies and questions. On Android the app can stay
   connected in the background.
 - **Private by design**: no analytics, no ads, no tracking. The sign-in is
