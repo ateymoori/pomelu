@@ -39,6 +39,13 @@ abstract final class HermesPaths {
       'api/plugins/pomelu/devices/${_seg(id)}';
   static String pushPresence(String id) => '${pushDevice(id)}/presence';
 
+  /// The Hermes Talk plugin (voice calls); not profile-scoped.
+  static const String talk = 'api/plugins/hermes-talk';
+  static const String talkStatus = '$talk/status';
+  static const String talkSession = '$talk/session';
+  static const String talkTool = '$talk/tool';
+  static const String talkRuns = '$talk/runs';
+
   /// [id] as one path segment; a dot segment would climb out of it.
   static String _seg(String id) {
     if (id.isEmpty || id == '.' || id == '..') {
@@ -71,6 +78,26 @@ abstract final class HermesTimeouts {
   /// Creating a bot copies keys and skills; deleting one first stops its
   /// running gateway.
   static const Duration profileChange = Duration(minutes: 1);
+
+  /// Hermes Talk: `status` pays for a cold probe of the agent lane; the
+  /// mint is the plugin's own 30 s call to the provider; a tool answers
+  /// within the plugin's 5 s wait (or says it detached).
+  static const Duration talkStatus = Duration(seconds: 20);
+  static const Duration talkSession = Duration(seconds: 45);
+  static const Duration talkTool = Duration(seconds: 12);
+
+  /// A Talk background run is polled at this pace while a call lasts, up to
+  /// its kind's watch ([talkRunWatch], else [talkRunWatchDefault]); the
+  /// run itself goes on after that. The plugin's own tab uses the same.
+  static const Duration talkRunPoll = Duration(seconds: 5);
+  static const Map<String, Duration> talkRunWatch = {
+    'agent': Duration(minutes: 45),
+    'skill': Duration(minutes: 10),
+  };
+  static const Duration talkRunWatchDefault = Duration(minutes: 10);
+
+  /// The WebRTC offer to the Realtime provider (the plugin tab's own cap).
+  static const Duration talkOffer = Duration(seconds: 30);
   static const Duration rpcSubmit = Duration(minutes: 30);
   static const Duration rpcReplay = Duration(seconds: 10);
   static const Duration rpcLiveness = Duration(seconds: 5);
@@ -141,12 +168,26 @@ abstract final class HermesHttpStatus {
   static const int unauthorized = 401;
   static const int forbidden = 403;
   static const int notFound = 404;
+  static const int conflict = 409;
+  static const int tooManyRequests = 429;
+  static const int badGateway = 502;
+  static const int serviceUnavailable = 503;
   static const int payloadTooLarge = 413;
 }
 
 /// Protocol values the app and the SDK share.
 abstract final class HermesProtocol {
   static const String minGatewayVersion = '0.21.5';
+
+  /// The Hermes Talk plugin release this client follows; older is hidden.
+  static const String talkMinVersion = '0.25.0';
+
+  /// The Talk voice modes the app can carry: `native` (the provider speaks
+  /// over WebRTC). `cascade` and `live` need relays it does not have.
+  static const Set<String> talkVoiceModes = {'native'};
+
+  /// The Realtime data channel's label.
+  static const String talkEventsChannel = 'oai-events';
   static const String botChatTitle = 'Bot Chat';
 
   /// The source the app's sessions carry: Hermes' own label for a graphical

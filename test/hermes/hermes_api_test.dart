@@ -510,6 +510,61 @@ void main() {
       );
     });
 
+    test('Hermes Talk: status, a session, a tool, runs', () async {
+      const base = '/api/plugins/hermes-talk';
+      gateway.routes['GET $base/status'] = (_) => reply({
+        'ok': true,
+        'configured': true,
+        'source': 'codex-oauth',
+        'voiceMode': 'native',
+        'version': '0.25.0',
+        'voices': ['cedar'],
+      });
+      gateway.routes['POST $base/session'] = (_) => reply({
+        'ok': true,
+        'clientSecret': 'ek_live',
+        'expiresAt': 1765500000000,
+        'offerUrl': 'https://api.openai.com/v1/realtime/calls',
+        'model': 'gpt-realtime-2.1',
+        'voice': 'cedar',
+        'authSource': 'codex-oauth',
+        'voiceMode': 'native',
+      });
+      gateway.routes['POST $base/tool'] = (_) =>
+          reply({'ok': true, 'output': 'It is sunny'});
+      gateway.routes['GET $base/runs'] = (_) => reply({
+        'ok': true,
+        'runs': [
+          {'runId': 3, 'kind': 'agent', 'status': 'running', 'output': ''},
+        ],
+      });
+
+      final status = await api.talkStatus();
+      expect((status.configured, status.voiceMode), (true, 'native'));
+      final session = await api.talkSession();
+      expect(last().body, <String, Object?>{});
+      expect(session.clientSecret, 'ek_live');
+      expect('$session', isNot(contains('ek_live')));
+      expect(await api.talkTool('weather', {'city': 'Oslo'}), 'It is sunny');
+      expect(last().body, {
+        'name': 'weather',
+        'arguments': {'city': 'Oslo'},
+      });
+      expect((await api.talkRuns()).single.running, isTrue);
+    });
+
+    test('Hermes Talk: absent is not supported; a session needs a '
+        'secret', () async {
+      expect(await caught(api.talkStatus()), isA<NotSupportedFailure>());
+      gateway.routes['POST /api/plugins/hermes-talk/session'] = (_) =>
+          reply({'ok': true, 'offerUrl': 'https://x'});
+      expect(await caught(api.talkSession()), isA<ProtocolFailure>());
+      gateway.routes['POST /api/plugins/hermes-talk/session'] = (_) =>
+          reply({'detail': 'Codex sign-in expired'}, status: 503);
+      final failure = await caught(api.talkSession());
+      expect((failure! as ServerFailure).httpStatus, 503);
+    });
+
     test('a bot: skills, toolsets, soul read and written', () async {
       gateway.routes['GET /api/skills'] = (_) =>
           reply(fixtureJson('skills.json'));

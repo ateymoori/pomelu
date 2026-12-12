@@ -22,6 +22,7 @@ import '../models/push_device.dart';
 import '../models/session_message.dart';
 import '../models/session_resume.dart';
 import '../models/session_summary.dart';
+import '../models/talk.dart';
 import '../rpc/json_offload.dart';
 
 part 'dashboard_routes.dart';
@@ -30,6 +31,7 @@ part 'model_routes.dart';
 part 'profile_routes.dart';
 part 'push_routes.dart';
 part 'screen_routes.dart';
+part 'talk_routes.dart';
 
 /// Typed façade over the gateway RPCs and REST routes the app needs. A
 /// malformed row of a list is left out (and logged); the rest still load.
@@ -40,7 +42,8 @@ class HermesApi
         _ModelRoutes,
         _ProfileRoutes,
         _PushRoutes,
-        _ScreenRoutes {
+        _ScreenRoutes,
+        _TalkRoutes {
   /// The API of [_client]'s gateway.
   const HermesApi(this._client);
 
