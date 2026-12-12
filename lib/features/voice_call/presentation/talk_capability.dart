@@ -21,9 +21,9 @@ part 'talk_capability.g.dart';
 /// Read once per gateway client (so again on a server switch), and again on
 /// each reconnect, app resume and the sidebar's pull to refresh. Never
 /// polled. On a platform without voice calls it asks nothing. A failed
-/// network read after a good one keeps the good one: a blip does not hide
-/// the button or end a call; a definite answer (404, 401, 403, a bad
-/// answer) does.
+/// network read or a server error (5xx) after a good answer keeps the good
+/// one: a blip does not hide the button or end a call; a definite answer
+/// (404, 401, 403, a bad answer) does.
 @Riverpod(keepAlive: true)
 class TalkCapability extends _$TalkCapability {
   bool _reading = false;
@@ -66,7 +66,11 @@ class TalkCapability extends _$TalkCapability {
       if (ref.mounted) state = AsyncData(status);
     } on HermesFailure catch (e) {
       _note(e);
-      final blip = e is NetworkFailure && state.value != null;
+      // A blip (no network, the server's own 5xx) keeps a good answer.
+      final transient =
+          e is NetworkFailure ||
+          (e is ServerFailure && (e.httpStatus ?? 0) >= 500);
+      final blip = transient && state.value != null;
       if (ref.mounted && !blip) state = const AsyncData(null);
     } finally {
       _reading = false;

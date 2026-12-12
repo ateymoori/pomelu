@@ -219,15 +219,28 @@ void main() {
       app.dispose();
     });
 
-    test('a second drop before the line is back ends the call', () async {
-      final app = _App();
-      await app.live();
-      app.phone.openFailures.add(const OfferFailure());
-      app.phone.link.fail();
-      await app.settle();
-      expect(app.state.ended, CallEnd.network);
-      app.dispose();
+    test('a network that stays down ends the call after a while', () {
+      fakeAsync((time) {
+        final app = _App();
+        unawaited(app.call.start(_notice));
+        time.flushMicrotasks();
+        app.phone.link.ready();
+        time.flushMicrotasks();
+        app.phone.openFailures.addAll(
+          List.filled(20, const OfferFailure()),
+        );
+        app.phone.link.fail();
+        time.elapse(
+          AppConfig.callRedialBackoff * (AppConfig.callRedialTries - 1),
+        );
+        expect(app.state.phase, CallPhase.reconnecting);
+        time.elapse(AppConfig.callRedialBackoff * 2);
+        expect(app.state.ended, CallEnd.network);
+        app.dispose();
+      });
+    });
 
+    test('a second drop before the line is back ends the call', () async {
       final again = _App();
       await again.live();
       again.phone.link.fail();
@@ -326,16 +339,98 @@ void main() {
       out.dispose();
     });
 
-    test('mute and speaker reach the line; a new line keeps them', () async {
+    test('muted stays muted on a new line, from its first sample', () async {
       final app = _App();
       await app.live();
-      app.call
-        ..toggleMute()
-        ..toggleSpeaker();
-      expect((app.phone.link.muted, app.phone.link.speaker), (true, false));
+      app.call.toggleMute();
+      expect(app.phone.link.muted, isTrue);
       app.phone.link.fail();
       await app.settle();
-      expect((app.phone.link.muted, app.phone.link.speaker), (true, false));
+      expect(app.phone.links.length, 2);
+      expect(app.phone.link.openedMuted, isTrue);
+      app.dispose();
+    });
+
+    test('the voice goes to a headset as it comes, and back as it goes', () async {
+      final app = _App();
+      await app.live();
+      expect((app.state.route, app.phone.used), (
+        AudioRoute.speaker,
+        AudioRoute.speaker,
+      ));
+      app.call.useRoute(AudioRoute.earpiece);
+      app.phone.routesNow([...app.phone.routes, AudioRoute.bluetooth]);
+      await app.settle();
+      expect((app.state.route, app.phone.used), (
+        AudioRoute.bluetooth,
+        AudioRoute.bluetooth,
+      ));
+      app.phone.routesNow([AudioRoute.speaker, AudioRoute.earpiece]);
+      await app.settle();
+      // Back to the built-in route the user picked last.
+      expect(app.state.route, AudioRoute.earpiece);
+      app.dispose();
+    });
+
+    test('a new line waits until the old one has let go of the audio', () async {
+      final app = _App();
+      await app.live();
+      final old = app.phone.link..closing = Completer<void>();
+      old.fail();
+      await app.settle();
+      expect(app.phone.links.length, 1);
+      old.closing!.complete();
+      await app.settle();
+      expect(app.phone.links.length, 2);
+      app.dispose();
+    });
+
+    test('a line that never opens is dialled again, then the call ends', () {
+      fakeAsync((time) {
+        final app = _App();
+        unawaited(app.call.start(_notice));
+        time
+          ..flushMicrotasks()
+          ..elapse(AppConfig.callConnectDeadline);
+        expect(app.api.sessions, 2);
+        time.elapse(AppConfig.callConnectDeadline);
+        expect(app.state.ended, CallEnd.connectionLost);
+        app.dispose();
+      });
+    });
+
+    test('a redial over a network still down tries again for a while', () {
+      fakeAsync((time) {
+        final app = _App();
+        unawaited(app.call.start(_notice));
+        time.flushMicrotasks();
+        app.phone.link.ready();
+        time.flushMicrotasks();
+        app.api.sessionFailures.addAll([
+          const NetworkFailure('down'),
+          const NetworkFailure('down'),
+        ]);
+        app.phone.link.fail();
+        time
+          ..flushMicrotasks()
+          ..elapse(AppConfig.callRedialBackoff * 2);
+        expect(app.state.phase, CallPhase.reconnecting);
+        expect((app.api.sessions, app.phone.links.length), (4, 2));
+        app.phone.link.ready();
+        time.flushMicrotasks();
+        expect(app.state.phase, CallPhase.live);
+        app.dispose();
+      });
+    });
+
+    test('a server error while re-reading the plugin keeps the call', () async {
+      final app = _App();
+      await app.container.read(talkCapabilityProvider.future);
+      await app.live();
+      app.api.status = const ServerFailure('busy', httpStatus: 503);
+      await app.container.read(talkCapabilityProvider.notifier).refresh();
+      await app.settle();
+      expect(app.state.phase, CallPhase.live);
       app.dispose();
     });
 

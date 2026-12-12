@@ -172,9 +172,19 @@ class Spacing {
   /// The Screen page's floating controls, at most.
   final double screenControlsWidth = 480;
 
-  /// The voice call page's round controls (mute, speaker, end).
+  /// The voice call page's round controls (mute, audio, end).
   final double callButton = 64;
 
-  /// The voice call page's pulsing voice mark.
-  final double callMark = 120;
+  /// The voice call page's controls row, at most: close together on a
+  /// tablet, as on a phone.
+  final double callControlsWidth = 340;
+
+  /// The voice call's orb: its whole box (rings included), and from
+  /// [callOrbWideMin] of window width the larger one.
+  final double callOrb = 220;
+  final double callOrbWide = 280;
+  final double callOrbWideMin = 640;
+
+  /// Below this height the call page puts the orb beside the controls.
+  final double callCompactHeight = 480;
 }

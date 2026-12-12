@@ -213,6 +213,19 @@ abstract final class AppConfig {
   /// by itself, then dials again with a fresh session.
   static const Duration callRecoverGrace = Duration(seconds: 8);
 
+  /// Longest wait for a dialled voice line to open after its offer was
+  /// answered, before it is dialled again.
+  static const Duration callConnectDeadline = Duration(seconds: 15);
+
+  /// A redial over a network that is still down tries again this often,
+  /// at most [callRedialTries] times (about half a minute), before the
+  /// call ends.
+  static const Duration callRedialBackoff = Duration(seconds: 3);
+  static const int callRedialTries = 10;
+
+  /// The call page's orb reads the audio levels this often, while seen.
+  static const Duration callLevelPoll = Duration(milliseconds: 100);
+
   /// A voice note is AAC in an MPEG-4 file.
   static const String voiceNoteMime = 'audio/mp4';
   static const String voiceNoteExtension = 'm4a';

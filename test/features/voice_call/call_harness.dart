@@ -4,10 +4,13 @@ import 'dart:collection';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
+import 'package:hermes/core/storage/key_value_store.dart';
 import 'package:hermes/core/storage/secret_store.dart';
 import 'package:hermes/features/connection/presentation/connection_providers.dart';
+import 'package:hermes/features/settings/domain/preference_keys.dart';
 import 'package:hermes/features/voice_call/data/call_platform.dart';
 import 'package:hermes/features/voice_call/data/realtime_link.dart';
+import 'package:hermes/features/voice_call/domain/call_state.dart';
 import 'package:hermes/hermes/api/hermes_api.dart';
 import 'package:hermes/hermes/auth/auth_credential.dart';
 import 'package:hermes/hermes/client/hermes_client.dart';
@@ -89,8 +92,13 @@ class FakeLink implements RealtimeLink {
   TalkSession? session;
   final List<Map<String, Object?>> sent = [];
   bool muted = false;
-  bool? speaker;
+
+  /// Muted from its first sample, as [open] was asked.
+  bool? openedMuted;
   bool closed = false;
+
+  /// Completes [close]; a test holds it to keep the line closing.
+  Completer<void>? closing;
 
   @override
   Stream<Map<String, dynamic>> get events => _events.stream;
@@ -99,9 +107,10 @@ class FakeLink implements RealtimeLink {
   Stream<LinkState> get states => _states.stream;
 
   @override
-  Future<void> open(TalkSession session, {required bool speaker}) async {
+  Future<void> open(TalkSession session, {required bool muted}) async {
     this.session = session;
-    this.speaker = speaker;
+    openedMuted = muted;
+    this.muted = muted;
     final failure = openFailure;
     if (failure != null) throw failure;
   }
@@ -122,11 +131,12 @@ class FakeLink implements RealtimeLink {
   Future<void> setMuted(bool muted) async => this.muted = muted;
 
   @override
-  Future<void> setSpeaker(bool on) async => speaker = on;
+  Stream<CallLevels> levels() => const Stream.empty();
 
   @override
   Future<void> close() async {
     closed = true;
+    await closing?.future;
     await _events.close();
     await _states.close();
   }
@@ -143,6 +153,17 @@ class FakeCallPlatform implements CallPlatform {
 
   /// Failures for the next lines' `open`, in order.
   final Queue<Exception> openFailures = Queue();
+
+  /// Where the voice can go, and where it was last sent.
+  List<AudioRoute> routes = const [AudioRoute.speaker, AudioRoute.earpiece];
+  AudioRoute? used;
+  final _routesChanged = StreamController<void>.broadcast();
+
+  /// A headset came or went: [routes] is now [now].
+  void routesNow(List<AudioRoute> now) {
+    routes = now;
+    _routesChanged.add(null);
+  }
 
   FakeLink get link => links.last;
 
@@ -165,6 +186,15 @@ class FakeCallPlatform implements CallPlatform {
 
   @override
   Stream<CallSignal> get signals => _signals.stream;
+
+  @override
+  Future<List<AudioRoute>> audioRoutes() async => routes;
+
+  @override
+  Future<void> useRoute(AudioRoute route) async => used = route;
+
+  @override
+  Stream<void> get routesChanged => _routesChanged.stream;
 
   @override
   RealtimeLink newLink() {
@@ -209,4 +239,7 @@ List<Override> callOverrides({
     const SessionTokenCredential('tok'),
   ),
   secretStoreProvider.overrideWithValue(MemorySecretStore()),
+  keyValueStoreProvider.overrideWithValue(
+    MemoryKeyValueStore({PreferenceKeys.gatewayUrl: 'http://gw.test:9119'}),
+  ),
 ];

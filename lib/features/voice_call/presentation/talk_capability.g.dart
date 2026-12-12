@@ -14,9 +14,9 @@ part of 'talk_capability.dart';
 /// Read once per gateway client (so again on a server switch), and again on
 /// each reconnect, app resume and the sidebar's pull to refresh. Never
 /// polled. On a platform without voice calls it asks nothing. A failed
-/// network read after a good one keeps the good one: a blip does not hide
-/// the button or end a call; a definite answer (404, 401, 403, a bad
-/// answer) does.
+/// network read or a server error (5xx) after a good answer keeps the good
+/// one: a blip does not hide the button or end a call; a definite answer
+/// (404, 401, 403, a bad answer) does.
 
 @ProviderFor(TalkCapability)
 final talkCapabilityProvider = TalkCapabilityProvider._();
@@ -27,9 +27,9 @@ final talkCapabilityProvider = TalkCapabilityProvider._();
 /// Read once per gateway client (so again on a server switch), and again on
 /// each reconnect, app resume and the sidebar's pull to refresh. Never
 /// polled. On a platform without voice calls it asks nothing. A failed
-/// network read after a good one keeps the good one: a blip does not hide
-/// the button or end a call; a definite answer (404, 401, 403, a bad
-/// answer) does.
+/// network read or a server error (5xx) after a good answer keeps the good
+/// one: a blip does not hide the button or end a call; a definite answer
+/// (404, 401, 403, a bad answer) does.
 final class TalkCapabilityProvider
     extends $AsyncNotifierProvider<TalkCapability, TalkStatus?> {
   /// What the connected server's Hermes Talk plugin said; null when it said
@@ -38,9 +38,9 @@ final class TalkCapabilityProvider
   /// Read once per gateway client (so again on a server switch), and again on
   /// each reconnect, app resume and the sidebar's pull to refresh. Never
   /// polled. On a platform without voice calls it asks nothing. A failed
-  /// network read after a good one keeps the good one: a blip does not hide
-  /// the button or end a call; a definite answer (404, 401, 403, a bad
-  /// answer) does.
+  /// network read or a server error (5xx) after a good answer keeps the good
+  /// one: a blip does not hide the button or end a call; a definite answer
+  /// (404, 401, 403, a bad answer) does.
   TalkCapabilityProvider._()
     : super(
         from: null,
@@ -60,7 +60,7 @@ final class TalkCapabilityProvider
   TalkCapability create() => TalkCapability();
 }
 
-String _$talkCapabilityHash() => r'2ad74a5c483020c156ce5c0313bcaafe0a5d8283';
+String _$talkCapabilityHash() => r'd0ea180cdbf42bad4c464adafe2e8b14bc2eaaf3';
 
 /// What the connected server's Hermes Talk plugin said; null when it said
 /// nothing usable (no plugin, refused, timed out, a malformed answer).
@@ -68,9 +68,9 @@ String _$talkCapabilityHash() => r'2ad74a5c483020c156ce5c0313bcaafe0a5d8283';
 /// Read once per gateway client (so again on a server switch), and again on
 /// each reconnect, app resume and the sidebar's pull to refresh. Never
 /// polled. On a platform without voice calls it asks nothing. A failed
-/// network read after a good one keeps the good one: a blip does not hide
-/// the button or end a call; a definite answer (404, 401, 403, a bad
-/// answer) does.
+/// network read or a server error (5xx) after a good answer keeps the good
+/// one: a blip does not hide the button or end a call; a definite answer
+/// (404, 401, 403, a bad answer) does.
 
 abstract class _$TalkCapability extends $AsyncNotifier<TalkStatus?> {
   FutureOr<TalkStatus?> build();

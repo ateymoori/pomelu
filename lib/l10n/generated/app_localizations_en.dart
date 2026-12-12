@@ -1665,13 +1665,28 @@ class AppLocalizationsEn extends AppLocalizations {
   String get callMute => 'Mute';
 
   @override
-  String get callUnmute => 'Unmute';
+  String get callMuted => 'Muted';
 
   @override
-  String get callUseEarpiece => 'Use the earpiece';
+  String get callEnded => 'Call ended';
 
   @override
-  String get callUseSpeaker => 'Use the speaker';
+  String get callAgain => 'Call again';
+
+  @override
+  String get callAudioMenu => 'Audio';
+
+  @override
+  String get callRouteSpeaker => 'Speaker';
+
+  @override
+  String get callRouteEarpiece => 'Earpiece';
+
+  @override
+  String get callRouteHeadphones => 'Headphones';
+
+  @override
+  String get callRouteBluetooth => 'Bluetooth';
 
   @override
   String get callHangUp => 'End call';
@@ -1680,7 +1695,7 @@ class AppLocalizationsEn extends AppLocalizations {
   String get callLeave => 'Back to the chat; the call goes on';
 
   @override
-  String get callNoticeTitle => 'Voice call with Hermes';
+  String get callNoticeTitle => 'Hermes voice call';
 
   @override
   String get callNoticeBody => 'The microphone is on. Tap to return.';

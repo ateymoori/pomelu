@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes/features/voice_call/data/call_platform.dart';
+import 'package:hermes/features/voice_call/presentation/call_host.dart';
 import 'package:hermes/features/voice_call/presentation/voice_call_controller.dart';
 import 'package:hermes/features/voice_call/presentation/widgets/call_action.dart';
 import 'package:hermes/hermes/hermes_failure.dart';
@@ -10,7 +11,8 @@ import '../../support/fake_gateway.dart';
 import '../../support/finders.dart';
 import 'call_harness.dart';
 
-/// The chat header's call button follows the one capability flag.
+/// The chat header's call button follows the one capability flag; the
+/// app's root says why a call ended when no call page was open.
 void main() {
   late FakeCallPlatform phone;
 
@@ -29,7 +31,7 @@ void main() {
     );
     addTearDown(container.dispose);
     await tester.pumpWidget(
-      appHost(const CallAction(), container: container),
+      appHost(const CallHost(child: CallAction()), container: container),
     );
     await tester.pumpAndSettle();
     return container;
@@ -72,6 +74,8 @@ void main() {
       'type': 'error',
       'error': {'code': 'insufficient_quota'},
     });
+    await tester.pump();
+    // The root says it on the next frame.
     await tester.pump();
     await tester.pump();
     expect(find.text('Voice limit reached. Try again later.'), findsOneWidget);

@@ -12,11 +12,13 @@ part of 'voice_call_controller.dart';
 ///
 /// A call: microphone permission, the foreground service, a fresh session
 /// (`POST session`; a secret is never reused), the WebRTC line, then the
-/// Talk protocol on its events. A dropped line is dialled again once with a
-/// fresh session; a second drop in a row ends the call. A server switch, a
-/// sign-out, the plugin going away, a phone call or the provider's limit end
-/// it, each with one reason ([CallState.ended]). Kept alive, so a rotation
-/// or a fold changes nothing.
+/// Talk protocol on its events. A dropped line is dialled again with a
+/// fresh session, retried while the network is still down for a short
+/// window; a second drop in a row ends the call. A server switch, a
+/// sign-out, the plugin going away, a phone call or the provider's limit
+/// end it, each with one reason ([CallState.ended]). Kept alive (and
+/// watched at the app's root, so never paused), so a rotation or a fold
+/// changes nothing.
 
 @ProviderFor(VoiceCall)
 final voiceCallProvider = VoiceCallProvider._();
@@ -25,21 +27,25 @@ final voiceCallProvider = VoiceCallProvider._();
 ///
 /// A call: microphone permission, the foreground service, a fresh session
 /// (`POST session`; a secret is never reused), the WebRTC line, then the
-/// Talk protocol on its events. A dropped line is dialled again once with a
-/// fresh session; a second drop in a row ends the call. A server switch, a
-/// sign-out, the plugin going away, a phone call or the provider's limit end
-/// it, each with one reason ([CallState.ended]). Kept alive, so a rotation
-/// or a fold changes nothing.
+/// Talk protocol on its events. A dropped line is dialled again with a
+/// fresh session, retried while the network is still down for a short
+/// window; a second drop in a row ends the call. A server switch, a
+/// sign-out, the plugin going away, a phone call or the provider's limit
+/// end it, each with one reason ([CallState.ended]). Kept alive (and
+/// watched at the app's root, so never paused), so a rotation or a fold
+/// changes nothing.
 final class VoiceCallProvider extends $NotifierProvider<VoiceCall, CallState> {
   /// The app's one voice call with the server's Hermes Talk plugin.
   ///
   /// A call: microphone permission, the foreground service, a fresh session
   /// (`POST session`; a secret is never reused), the WebRTC line, then the
-  /// Talk protocol on its events. A dropped line is dialled again once with a
-  /// fresh session; a second drop in a row ends the call. A server switch, a
-  /// sign-out, the plugin going away, a phone call or the provider's limit end
-  /// it, each with one reason ([CallState.ended]). Kept alive, so a rotation
-  /// or a fold changes nothing.
+  /// Talk protocol on its events. A dropped line is dialled again with a
+  /// fresh session, retried while the network is still down for a short
+  /// window; a second drop in a row ends the call. A server switch, a
+  /// sign-out, the plugin going away, a phone call or the provider's limit
+  /// end it, each with one reason ([CallState.ended]). Kept alive (and
+  /// watched at the app's root, so never paused), so a rotation or a fold
+  /// changes nothing.
   VoiceCallProvider._()
     : super(
         from: null,
@@ -67,17 +73,19 @@ final class VoiceCallProvider extends $NotifierProvider<VoiceCall, CallState> {
   }
 }
 
-String _$voiceCallHash() => r'4ec397ea3bb129cb0e94a5bdf5a7d35426160413';
+String _$voiceCallHash() => r'0e89fbcb51abe6fe31dc44469c378cfb5f0fed8c';
 
 /// The app's one voice call with the server's Hermes Talk plugin.
 ///
 /// A call: microphone permission, the foreground service, a fresh session
 /// (`POST session`; a secret is never reused), the WebRTC line, then the
-/// Talk protocol on its events. A dropped line is dialled again once with a
-/// fresh session; a second drop in a row ends the call. A server switch, a
-/// sign-out, the plugin going away, a phone call or the provider's limit end
-/// it, each with one reason ([CallState.ended]). Kept alive, so a rotation
-/// or a fold changes nothing.
+/// Talk protocol on its events. A dropped line is dialled again with a
+/// fresh session, retried while the network is still down for a short
+/// window; a second drop in a row ends the call. A server switch, a
+/// sign-out, the plugin going away, a phone call or the provider's limit
+/// end it, each with one reason ([CallState.ended]). Kept alive (and
+/// watched at the app's root, so never paused), so a rotation or a fold
+/// changes nothing.
 
 abstract class _$VoiceCall extends $Notifier<CallState> {
   CallState build();

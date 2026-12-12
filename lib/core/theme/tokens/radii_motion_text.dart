@@ -52,6 +52,12 @@ class Motion {
 
   /// One blink of the caret at the end of a streaming reply.
   final Duration streamCaretPeriod = const Duration(milliseconds: 900);
+
+  /// One breath of the voice call's orb; its rings and arc run on it too.
+  final Duration callCycle = const Duration(milliseconds: 2400);
+
+  /// How long the call page says "Call ended" before it closes.
+  final Duration callEndHold = const Duration(milliseconds: 1100);
 }
 
 /// Type ladder (dp), after Apple's Dynamic Type.

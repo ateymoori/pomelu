@@ -1,11 +1,13 @@
 import 'dart:async';
 
 import 'package:flutter/services.dart';
+import 'package:flutter_webrtc/flutter_webrtc.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
 import '../../../core/platform/platform_channels.dart';
 import '../../../core/platform/platform_info.dart';
 import '../../../core/utils/app_logger.dart';
+import '../domain/call_state.dart';
 import 'realtime_link.dart';
 
 part 'call_platform.g.dart';
@@ -32,6 +34,11 @@ final class HangUpPressed extends CallSignal {
 /// A phone call took the audio (Android 12+ tells it apart).
 final class PhoneCallStarted extends CallSignal {
   const PhoneCallStarted();
+}
+
+/// The call's notification row was tapped: show the call page.
+final class CallPageWanted extends CallSignal {
+  const CallPageWanted();
 }
 
 /// The system gave the microphone to another app, or back.
@@ -63,6 +70,14 @@ abstract interface class CallPlatform {
 
   /// A new line to the Realtime provider.
   RealtimeLink newLink();
+
+  /// Where the voice can be heard now; empty before a line opened the
+  /// audio.
+  Future<List<AudioRoute>> audioRoutes();
+  Future<void> useRoute(AudioRoute route);
+
+  /// A headset came or went.
+  Stream<void> get routesChanged;
 }
 
 /// No voice calls: iOS for now, other platforms and tests.
@@ -87,6 +102,15 @@ class NoCallPlatform implements CallPlatform {
   @override
   RealtimeLink newLink() =>
       throw UnsupportedError('no voice calls on this platform');
+
+  @override
+  Future<List<AudioRoute>> audioRoutes() async => const [];
+
+  @override
+  Future<void> useRoute(AudioRoute route) async {}
+
+  @override
+  Stream<void> get routesChanged => const Stream.empty();
 }
 
 /// Android, over [PlatformChannels.call] and [PlatformChannels.callEvents]
@@ -144,6 +168,7 @@ class AndroidCallPlatform implements CallPlatform {
         (event) => switch (event) {
           {'type': 'hangUp'} => const HangUpPressed(),
           {'type': 'phoneCall'} => const PhoneCallStarted(),
+          {'type': 'open'} => const CallPageWanted(),
           {'type': 'micSilenced', 'silenced': final bool silenced} =>
             MicSilenced(silenced: silenced),
           _ => null,
@@ -154,6 +179,46 @@ class AndroidCallPlatform implements CallPlatform {
 
   @override
   RealtimeLink newLink() => WebRtcRealtimeLink();
+
+  /// flutter_webrtc's AudioSwitch names: its `audiooutput` device ids.
+  static const _routeIds = {
+    AudioRoute.speaker: 'speaker',
+    AudioRoute.earpiece: 'earpiece',
+    AudioRoute.wired: 'wired-headset',
+    AudioRoute.bluetooth: 'bluetooth',
+  };
+
+  @override
+  Future<List<AudioRoute>> audioRoutes() async {
+    try {
+      final ids = {for (final d in await Helper.audiooutputs) d.deviceId};
+      return [
+        for (final MapEntry(:key, :value) in _routeIds.entries)
+          if (ids.contains(value)) key,
+      ];
+    } on Object catch (e) {
+      log.w('audio routes unreadable', error: e);
+      return const [];
+    }
+  }
+
+  @override
+  Future<void> useRoute(AudioRoute route) async {
+    try {
+      await Helper.selectAudioOutput(_routeIds[route]!);
+    } on Object catch (e) {
+      log.w('audio route not changed', error: e);
+    }
+  }
+
+  @override
+  late final Stream<void> routesChanged = () {
+    // As long as the app: one per process, never closed.
+    // ignore: close_sinks
+    final changes = StreamController<void>.broadcast();
+    navigator.mediaDevices.ondevicechange = (_) => changes.add(null);
+    return changes.stream;
+  }();
 }
 
 /// The platform's voice-call side, picked by [platformInfoProvider].

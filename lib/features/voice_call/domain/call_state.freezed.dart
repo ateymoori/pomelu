@@ -15,11 +15,15 @@ T _$identity<T>(T value) => value;
 /// @nodoc
 mixin _$CallState {
 
- CallPhase get phase; CallActivity get activity; bool get muted;/// Loudspeaker (a headset still wins); false is the earpiece.
- bool get speaker;/// The system gave the microphone to another app (or a phone call).
- bool get micSilenced;/// Why the last call ended, and a count that changes with each end, so
+ CallPhase get phase; CallActivity get activity; bool get muted;/// Where the voice is heard now, and where it could be ([routes] is
+/// empty until the line is up).
+ AudioRoute get route; List<AudioRoute> get routes;/// The system gave the microphone to another app (or a phone call).
+ bool get micSilenced;/// When the line first opened; kept through a reconnect (the timer).
+ DateTime? get liveSince;/// Why the last call ended, and a count that changes with each end, so
 /// the same reason twice is still said twice.
- CallEnd? get ended; int get endCount;
+ CallEnd? get ended; int get endCount;/// The call page was open when the call ended, so it says why (and
+/// offers to call again); otherwise the app says it in a snack bar.
+ bool get endOnPage;
 /// Create a copy of CallState
 /// with the given fields replaced by the non-null parameter values.
 @JsonKey(includeFromJson: false, includeToJson: false)
@@ -31,20 +35,20 @@ $CallStateCopyWith<CallState> get copyWith => _$CallStateCopyWithImpl<CallState>
 @override
 bool operator ==(Object other) {
   final _this = this as CallState;
-  return identical(this, other) || (other.runtimeType == runtimeType&&other is CallState&&(identical(other.phase, _this.phase) || other.phase == _this.phase)&&(identical(other.activity, _this.activity) || other.activity == _this.activity)&&(identical(other.muted, _this.muted) || other.muted == _this.muted)&&(identical(other.speaker, _this.speaker) || other.speaker == _this.speaker)&&(identical(other.micSilenced, _this.micSilenced) || other.micSilenced == _this.micSilenced)&&(identical(other.ended, _this.ended) || other.ended == _this.ended)&&(identical(other.endCount, _this.endCount) || other.endCount == _this.endCount));
+  return identical(this, other) || (other.runtimeType == runtimeType&&other is CallState&&(identical(other.phase, _this.phase) || other.phase == _this.phase)&&(identical(other.activity, _this.activity) || other.activity == _this.activity)&&(identical(other.muted, _this.muted) || other.muted == _this.muted)&&(identical(other.route, _this.route) || other.route == _this.route)&&const DeepCollectionEquality().equals(other.routes, _this.routes)&&(identical(other.micSilenced, _this.micSilenced) || other.micSilenced == _this.micSilenced)&&(identical(other.liveSince, _this.liveSince) || other.liveSince == _this.liveSince)&&(identical(other.ended, _this.ended) || other.ended == _this.ended)&&(identical(other.endCount, _this.endCount) || other.endCount == _this.endCount)&&(identical(other.endOnPage, _this.endOnPage) || other.endOnPage == _this.endOnPage));
 }
 
 
 @override
 int get hashCode {
   final _this = this as CallState;
-  return Object.hash(runtimeType,_this.phase,_this.activity,_this.muted,_this.speaker,_this.micSilenced,_this.ended,_this.endCount);
+  return Object.hash(runtimeType,_this.phase,_this.activity,_this.muted,_this.route,const DeepCollectionEquality().hash(_this.routes),_this.micSilenced,_this.liveSince,_this.ended,_this.endCount,_this.endOnPage);
 }
 
 @override
 String toString() {
   final _this = this as CallState;
-  return 'CallState(phase: ${_this.phase}, activity: ${_this.activity}, muted: ${_this.muted}, speaker: ${_this.speaker}, micSilenced: ${_this.micSilenced}, ended: ${_this.ended}, endCount: ${_this.endCount})';
+  return 'CallState(phase: ${_this.phase}, activity: ${_this.activity}, muted: ${_this.muted}, route: ${_this.route}, routes: ${_this.routes}, micSilenced: ${_this.micSilenced}, liveSince: ${_this.liveSince}, ended: ${_this.ended}, endCount: ${_this.endCount}, endOnPage: ${_this.endOnPage})';
 }
 
 
@@ -55,7 +59,7 @@ abstract mixin class $CallStateCopyWith<$Res>  {
   factory $CallStateCopyWith(CallState value, $Res Function(CallState) _then) = _$CallStateCopyWithImpl;
 @useResult
 $Res call({
- CallPhase phase, CallActivity activity, bool muted, bool speaker, bool micSilenced, CallEnd? ended, int endCount
+ CallPhase phase, CallActivity activity, bool muted, AudioRoute route, List<AudioRoute> routes, bool micSilenced, DateTime? liveSince, CallEnd? ended, int endCount, bool endOnPage
 });
 
 
@@ -72,16 +76,19 @@ class _$CallStateCopyWithImpl<$Res>
 
 /// Create a copy of CallState
 /// with the given fields replaced by the non-null parameter values.
-@pragma('vm:prefer-inline') @override $Res call({Object? phase = null,Object? activity = null,Object? muted = null,Object? speaker = null,Object? micSilenced = null,Object? ended = freezed,Object? endCount = null,}) {
+@pragma('vm:prefer-inline') @override $Res call({Object? phase = null,Object? activity = null,Object? muted = null,Object? route = null,Object? routes = null,Object? micSilenced = null,Object? liveSince = freezed,Object? ended = freezed,Object? endCount = null,Object? endOnPage = null,}) {
   return _then(CallState(
 phase: null == phase ? _self.phase : phase // ignore: cast_nullable_to_non_nullable
 as CallPhase,activity: null == activity ? _self.activity : activity // ignore: cast_nullable_to_non_nullable
 as CallActivity,muted: null == muted ? _self.muted : muted // ignore: cast_nullable_to_non_nullable
-as bool,speaker: null == speaker ? _self.speaker : speaker // ignore: cast_nullable_to_non_nullable
-as bool,micSilenced: null == micSilenced ? _self.micSilenced : micSilenced // ignore: cast_nullable_to_non_nullable
-as bool,ended: freezed == ended ? _self.ended : ended // ignore: cast_nullable_to_non_nullable
+as bool,route: null == route ? _self.route : route // ignore: cast_nullable_to_non_nullable
+as AudioRoute,routes: null == routes ? _self.routes : routes // ignore: cast_nullable_to_non_nullable
+as List<AudioRoute>,micSilenced: null == micSilenced ? _self.micSilenced : micSilenced // ignore: cast_nullable_to_non_nullable
+as bool,liveSince: freezed == liveSince ? _self.liveSince : liveSince // ignore: cast_nullable_to_non_nullable
+as DateTime?,ended: freezed == ended ? _self.ended : ended // ignore: cast_nullable_to_non_nullable
 as CallEnd?,endCount: null == endCount ? _self.endCount : endCount // ignore: cast_nullable_to_non_nullable
-as int,
+as int,endOnPage: null == endOnPage ? _self.endOnPage : endOnPage // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 
@@ -166,10 +173,10 @@ return $default(_that);case _:
 /// }
 /// ```
 
-@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( CallPhase phase,  CallActivity activity,  bool muted,  bool speaker,  bool micSilenced,  CallEnd? ended,  int endCount)?  $default,{required TResult orElse(),}) {final _that = this;
+@optionalTypeArgs TResult maybeWhen<TResult extends Object?>(TResult Function( CallPhase phase,  CallActivity activity,  bool muted,  AudioRoute route,  List<AudioRoute> routes,  bool micSilenced,  DateTime? liveSince,  CallEnd? ended,  int endCount,  bool endOnPage)?  $default,{required TResult orElse(),}) {final _that = this;
 switch (_that) {
 case _CallState() when $default != null:
-return $default(_that.phase,_that.activity,_that.muted,_that.speaker,_that.micSilenced,_that.ended,_that.endCount);case _:
+return $default(_that.phase,_that.activity,_that.muted,_that.route,_that.routes,_that.micSilenced,_that.liveSince,_that.ended,_that.endCount,_that.endOnPage);case _:
   return orElse();
 
 }
@@ -187,10 +194,10 @@ return $default(_that.phase,_that.activity,_that.muted,_that.speaker,_that.micSi
 /// }
 /// ```
 
-@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( CallPhase phase,  CallActivity activity,  bool muted,  bool speaker,  bool micSilenced,  CallEnd? ended,  int endCount)  $default,) {final _that = this;
+@optionalTypeArgs TResult when<TResult extends Object?>(TResult Function( CallPhase phase,  CallActivity activity,  bool muted,  AudioRoute route,  List<AudioRoute> routes,  bool micSilenced,  DateTime? liveSince,  CallEnd? ended,  int endCount,  bool endOnPage)  $default,) {final _that = this;
 switch (_that) {
 case _CallState():
-return $default(_that.phase,_that.activity,_that.muted,_that.speaker,_that.micSilenced,_that.ended,_that.endCount);case _:
+return $default(_that.phase,_that.activity,_that.muted,_that.route,_that.routes,_that.micSilenced,_that.liveSince,_that.ended,_that.endCount,_that.endOnPage);case _:
   throw StateError('Unexpected subclass');
 
 }
@@ -207,10 +214,10 @@ return $default(_that.phase,_that.activity,_that.muted,_that.speaker,_that.micSi
 /// }
 /// ```
 
-@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( CallPhase phase,  CallActivity activity,  bool muted,  bool speaker,  bool micSilenced,  CallEnd? ended,  int endCount)?  $default,) {final _that = this;
+@optionalTypeArgs TResult? whenOrNull<TResult extends Object?>(TResult? Function( CallPhase phase,  CallActivity activity,  bool muted,  AudioRoute route,  List<AudioRoute> routes,  bool micSilenced,  DateTime? liveSince,  CallEnd? ended,  int endCount,  bool endOnPage)?  $default,) {final _that = this;
 switch (_that) {
 case _CallState() when $default != null:
-return $default(_that.phase,_that.activity,_that.muted,_that.speaker,_that.micSilenced,_that.ended,_that.endCount);case _:
+return $default(_that.phase,_that.activity,_that.muted,_that.route,_that.routes,_that.micSilenced,_that.liveSince,_that.ended,_that.endCount,_that.endOnPage);case _:
   return null;
 
 }
@@ -222,20 +229,33 @@ return $default(_that.phase,_that.activity,_that.muted,_that.speaker,_that.micSi
 
 
 class _CallState extends CallState {
-  const _CallState({this.phase = CallPhase.idle, this.activity = CallActivity.listening, this.muted = false, this.speaker = true, this.micSilenced = false, this.ended, this.endCount = 0}): super._();
+  const _CallState({this.phase = CallPhase.idle, this.activity = CallActivity.listening, this.muted = false, this.route = AudioRoute.speaker,  List<AudioRoute> routes = const <AudioRoute>[], this.micSilenced = false, this.liveSince, this.ended, this.endCount = 0, this.endOnPage = false}): _routes = routes,super._();
   
 
 @override@JsonKey() final  CallPhase phase;
 @override@JsonKey() final  CallActivity activity;
 @override@JsonKey() final  bool muted;
-/// Loudspeaker (a headset still wins); false is the earpiece.
-@override@JsonKey() final  bool speaker;
+/// Where the voice is heard now, and where it could be ([routes] is
+/// empty until the line is up).
+@override@JsonKey() final  AudioRoute route;
+ final  List<AudioRoute> _routes;
+@override@JsonKey() List<AudioRoute> get routes {
+  if (_routes is EqualUnmodifiableListView) return _routes;
+  // ignore: implicit_dynamic_type
+  return EqualUnmodifiableListView(_routes);
+}
+
 /// The system gave the microphone to another app (or a phone call).
 @override@JsonKey() final  bool micSilenced;
+/// When the line first opened; kept through a reconnect (the timer).
+@override final  DateTime? liveSince;
 /// Why the last call ended, and a count that changes with each end, so
 /// the same reason twice is still said twice.
 @override final  CallEnd? ended;
 @override@JsonKey() final  int endCount;
+/// The call page was open when the call ended, so it says why (and
+/// offers to call again); otherwise the app says it in a snack bar.
+@override@JsonKey() final  bool endOnPage;
 
 /// Create a copy of CallState
 /// with the given fields replaced by the non-null parameter values.
@@ -247,18 +267,18 @@ _$CallStateCopyWith<_CallState> get copyWith => __$CallStateCopyWithImpl<_CallSt
 
 @override
 bool operator ==(Object other) {
-    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CallState&&(identical(other.phase, phase) || other.phase == phase)&&(identical(other.activity, activity) || other.activity == activity)&&(identical(other.muted, muted) || other.muted == muted)&&(identical(other.speaker, speaker) || other.speaker == speaker)&&(identical(other.micSilenced, micSilenced) || other.micSilenced == micSilenced)&&(identical(other.ended, ended) || other.ended == ended)&&(identical(other.endCount, endCount) || other.endCount == endCount));
+    return identical(this, other) || (other.runtimeType == runtimeType&&other is _CallState&&(identical(other.phase, phase) || other.phase == phase)&&(identical(other.activity, activity) || other.activity == activity)&&(identical(other.muted, muted) || other.muted == muted)&&(identical(other.route, route) || other.route == route)&&const DeepCollectionEquality().equals(other.routes, _routes)&&(identical(other.micSilenced, micSilenced) || other.micSilenced == micSilenced)&&(identical(other.liveSince, liveSince) || other.liveSince == liveSince)&&(identical(other.ended, ended) || other.ended == ended)&&(identical(other.endCount, endCount) || other.endCount == endCount)&&(identical(other.endOnPage, endOnPage) || other.endOnPage == endOnPage));
 }
 
 
 @override
 int get hashCode {
-    return Object.hash(runtimeType,phase,activity,muted,speaker,micSilenced,ended,endCount);
+    return Object.hash(runtimeType,phase,activity,muted,route,const DeepCollectionEquality().hash(_routes),micSilenced,liveSince,ended,endCount,endOnPage);
 }
 
 @override
 String toString() {
-    return 'CallState(phase: $phase, activity: $activity, muted: $muted, speaker: $speaker, micSilenced: $micSilenced, ended: $ended, endCount: $endCount)';
+    return 'CallState(phase: $phase, activity: $activity, muted: $muted, route: $route, routes: $routes, micSilenced: $micSilenced, liveSince: $liveSince, ended: $ended, endCount: $endCount, endOnPage: $endOnPage)';
 }
 
 
@@ -269,7 +289,7 @@ abstract mixin class _$CallStateCopyWith<$Res> implements $CallStateCopyWith<$Re
   factory _$CallStateCopyWith(_CallState value, $Res Function(_CallState) _then) = __$CallStateCopyWithImpl;
 @override @useResult
 $Res call({
- CallPhase phase, CallActivity activity, bool muted, bool speaker, bool micSilenced, CallEnd? ended, int endCount
+ CallPhase phase, CallActivity activity, bool muted, AudioRoute route, List<AudioRoute> routes, bool micSilenced, DateTime? liveSince, CallEnd? ended, int endCount, bool endOnPage
 });
 
 
@@ -286,16 +306,19 @@ class __$CallStateCopyWithImpl<$Res>
 
 /// Create a copy of CallState
 /// with the given fields replaced by the non-null parameter values.
-@override @pragma('vm:prefer-inline') $Res call({Object? phase = null,Object? activity = null,Object? muted = null,Object? speaker = null,Object? micSilenced = null,Object? ended = freezed,Object? endCount = null,}) {
+@override @pragma('vm:prefer-inline') $Res call({Object? phase = null,Object? activity = null,Object? muted = null,Object? route = null,Object? routes = null,Object? micSilenced = null,Object? liveSince = freezed,Object? ended = freezed,Object? endCount = null,Object? endOnPage = null,}) {
   return _then(_CallState(
 phase: null == phase ? _self.phase : phase // ignore: cast_nullable_to_non_nullable
 as CallPhase,activity: null == activity ? _self.activity : activity // ignore: cast_nullable_to_non_nullable
 as CallActivity,muted: null == muted ? _self.muted : muted // ignore: cast_nullable_to_non_nullable
-as bool,speaker: null == speaker ? _self.speaker : speaker // ignore: cast_nullable_to_non_nullable
-as bool,micSilenced: null == micSilenced ? _self.micSilenced : micSilenced // ignore: cast_nullable_to_non_nullable
-as bool,ended: freezed == ended ? _self.ended : ended // ignore: cast_nullable_to_non_nullable
+as bool,route: null == route ? _self.route : route // ignore: cast_nullable_to_non_nullable
+as AudioRoute,routes: null == routes ? _self._routes : routes // ignore: cast_nullable_to_non_nullable
+as List<AudioRoute>,micSilenced: null == micSilenced ? _self.micSilenced : micSilenced // ignore: cast_nullable_to_non_nullable
+as bool,liveSince: freezed == liveSince ? _self.liveSince : liveSince // ignore: cast_nullable_to_non_nullable
+as DateTime?,ended: freezed == ended ? _self.ended : ended // ignore: cast_nullable_to_non_nullable
 as CallEnd?,endCount: null == endCount ? _self.endCount : endCount // ignore: cast_nullable_to_non_nullable
-as int,
+as int,endOnPage: null == endOnPage ? _self.endOnPage : endOnPage // ignore: cast_nullable_to_non_nullable
+as bool,
   ));
 }
 

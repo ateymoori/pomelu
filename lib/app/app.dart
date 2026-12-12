@@ -11,6 +11,7 @@ import '../features/connection/presentation/connection_providers.dart';
 import '../features/notifications/presentation/notification_center.dart';
 import '../features/settings/presentation/theme_mode_provider.dart';
 import '../features/sidebar/presentation/bot_shortcuts.dart';
+import '../features/voice_call/presentation/call_host.dart';
 import '../l10n/generated/app_localizations.dart';
 import 'router.dart';
 
@@ -40,7 +41,7 @@ class HermesApp extends ConsumerWidget {
       restorationScopeId: 'app',
       builder: (context, child) => AppChrome(
         solidGlass: ref.watch(reduceTransparencyProvider).value ?? false,
-        child: child ?? const SizedBox.shrink(),
+        child: CallHost(child: child ?? const SizedBox.shrink()),
       ),
       localizationsDelegates: const [
         AppLocalizations.delegate,

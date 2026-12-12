@@ -2836,29 +2836,59 @@ abstract class AppLocalizations {
   /// **'Another app is using the microphone'**
   String get callMicSilenced;
 
-  /// No description provided for @callMute.
+  /// Voice call page: the microphone on/off button's name, under it (spoken with its on or off state).
   ///
   /// In en, this message translates to:
   /// **'Mute'**
   String get callMute;
 
-  /// No description provided for @callUnmute.
+  /// Voice call status while the user's microphone is off and the voice waits.
   ///
   /// In en, this message translates to:
-  /// **'Unmute'**
-  String get callUnmute;
+  /// **'Muted'**
+  String get callMuted;
 
-  /// No description provided for @callUseEarpiece.
+  /// No description provided for @callEnded.
   ///
   /// In en, this message translates to:
-  /// **'Use the earpiece'**
-  String get callUseEarpiece;
+  /// **'Call ended'**
+  String get callEnded;
 
-  /// No description provided for @callUseSpeaker.
+  /// No description provided for @callAgain.
   ///
   /// In en, this message translates to:
-  /// **'Use the speaker'**
-  String get callUseSpeaker;
+  /// **'Call again'**
+  String get callAgain;
+
+  /// Title of the menu that picks where the call's voice is heard (speaker, earpiece, headset).
+  ///
+  /// In en, this message translates to:
+  /// **'Audio'**
+  String get callAudioMenu;
+
+  /// No description provided for @callRouteSpeaker.
+  ///
+  /// In en, this message translates to:
+  /// **'Speaker'**
+  String get callRouteSpeaker;
+
+  /// No description provided for @callRouteEarpiece.
+  ///
+  /// In en, this message translates to:
+  /// **'Earpiece'**
+  String get callRouteEarpiece;
+
+  /// No description provided for @callRouteHeadphones.
+  ///
+  /// In en, this message translates to:
+  /// **'Headphones'**
+  String get callRouteHeadphones;
+
+  /// No description provided for @callRouteBluetooth.
+  ///
+  /// In en, this message translates to:
+  /// **'Bluetooth'**
+  String get callRouteBluetooth;
 
   /// No description provided for @callHangUp.
   ///
@@ -2875,7 +2905,7 @@ abstract class AppLocalizations {
   /// Title of the ongoing notification row while a voice call runs.
   ///
   /// In en, this message translates to:
-  /// **'Voice call with Hermes'**
+  /// **'Hermes voice call'**
   String get callNoticeTitle;
 
   /// No description provided for @callNoticeBody.

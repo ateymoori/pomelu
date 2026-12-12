@@ -37,6 +37,8 @@ class HermesColors {
     required this.chart,
     this.onScrim = const Color(0xFFFFFFFF),
     this.scrimSolid = const Color(0xFF0E1220),
+    this.callEnd = const Color(0xFFE5251B),
+    this.onCallEnd = const Color(0xFFFFFFFF),
     this.files = const FileColors(),
   });
 
@@ -95,6 +97,11 @@ class HermesColors {
 
   /// Fills of the file type badges.
   final FileColors files;
+
+  /// The voice call's end button: the phone's own red, the same in both
+  /// themes, with [onCallEnd] on it.
+  final Color callEnd;
+  final Color onCallEnd;
 
   factory HermesColors.light() => const HermesColors(
     accent: Color(0xFF0A84FF),
@@ -204,6 +211,8 @@ class HermesColors {
     chart: chart,
     onScrim: onScrim,
     scrimSolid: scrimSolid,
+    callEnd: callEnd,
+    onCallEnd: onCallEnd,
   );
 
   static HermesColors lerp(HermesColors a, HermesColors b, double t) {
