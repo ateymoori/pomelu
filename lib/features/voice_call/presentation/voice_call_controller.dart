@@ -64,9 +64,7 @@ class VoiceCall extends _$VoiceCall {
 
   @override
   CallState build() {
-    ref.listen(hermesClientProvider, (prev, next) {
-      if (prev != next) _end(CallEnd.serverChanged);
-    });
+    ref.listen(hermesClientProvider, (_, _) => _end(CallEnd.serverChanged));
     ref.listen(credentialProvider, (_, next) {
       if (next is NoCredential) _end(CallEnd.signedOut);
     });

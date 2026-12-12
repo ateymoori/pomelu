@@ -229,6 +229,9 @@ abstract final class AppConfig {
   /// The call page's orb reads the audio levels this often, while seen.
   static const Duration callLevelPoll = Duration(milliseconds: 100);
 
+  /// The call page's clock steps once a second.
+  static const Duration callClockTick = Duration(seconds: 1);
+
   /// A voice note is AAC in an MPEG-4 file.
   static const String voiceNoteMime = 'audio/mp4';
   static const String voiceNoteExtension = 'm4a';

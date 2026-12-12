@@ -5,6 +5,7 @@ import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/config/app_config.dart';
 import '../../../core/navigation/leave_page.dart';
 import '../../../core/platform/app_settings.dart';
 import '../../../core/theme/tokens.dart';
@@ -325,7 +326,10 @@ class _ElapsedState extends State<_Elapsed> {
   @override
   void initState() {
     super.initState();
-    _tick = Timer.periodic(const Duration(seconds: 1), (_) => setState(() {}));
+    // An ended call's time stands still.
+    _tick = Timer.periodic(AppConfig.callClockTick, (_) {
+      if (widget.until == null) setState(() {});
+    });
   }
 
   @override

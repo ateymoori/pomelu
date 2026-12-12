@@ -240,8 +240,6 @@ class LocalNotificationGateway implements NotificationGateway {
         android: AndroidNotificationDetails(
           n.channelId,
           switch (n.channelId) {
-            NotificationChannels.connection =>
-              l10n.notificationChannelConnection,
             NotificationChannels.messages => l10n.notificationChannelMessages,
             _ => l10n.notificationChannelAlerts,
           },

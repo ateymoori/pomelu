@@ -12,10 +12,8 @@ import 'app_notification.dart';
 /// What the user looks at: the app in front, and the bot whose chat is open.
 @immutable
 class ActiveView {
+  /// The defaults: nothing on screen, the app is away.
   const ActiveView({this.isForeground = false, this.profile = ''});
-
-  /// Nothing on screen: the app is away.
-  static const ActiveView background = ActiveView();
 
   final bool isForeground;
 

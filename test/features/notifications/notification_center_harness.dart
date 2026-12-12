@@ -164,7 +164,7 @@ void comeBack() {
 }
 
 Future<ProviderContainer> mount({
-  ActiveView view = ActiveView.background,
+  ActiveView view = const ActiveView(),
   bool preloadPermission = true,
   Map<String, Object> prefs = const {},
   AuthCredential credential = const NoCredential(),

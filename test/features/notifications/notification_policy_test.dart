@@ -18,7 +18,7 @@ NotificationPolicy policyWith({bool enabled = true, bool granted = true}) =>
     );
 
 const ref = SessionRef(runtimeId: 'rt-1', storedId: 's-1', profile: 'atlas');
-const away = ActiveView.background;
+const away = ActiveView();
 const onAtlas = ActiveView(isForeground: true, profile: 'atlas');
 const onOther = ActiveView(isForeground: true, profile: 'other');
 
