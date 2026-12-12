@@ -1,9 +1,14 @@
+import 'dart:io';
+
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
+import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes/features/share/presentation/composer_seeds_provider.dart';
 import 'package:hermes/hermes/hermes_constants.dart';
 import 'package:hermes/hermes/models/local_attachment.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:path_provider_platform_interface/path_provider_platform_interface.dart';
+import 'package:plugin_platform_interface/plugin_platform_interface.dart';
 
 import '../../support/memory_stores.dart';
 import '../../support/scripted_api.dart';
@@ -104,4 +109,94 @@ void main() {
     expect(find.text('1 message waiting to send'), findsOneWidget);
     expect(rig.api.prompts, isEmpty);
   });
+
+  group('a picture as input', () {
+    // A PNG's signature is enough for its type.
+    final png = Uint8List.fromList([137, 80, 78, 71, 13, 10, 26, 10, 0, 0]);
+    final messenger =
+        TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+
+    setUp(() {
+      final temp = Directory.systemTemp.createTempSync('paste_test');
+      addTearDown(() => temp.deleteSync(recursive: true));
+      PathProviderPlatform.instance = _TempOnly(temp.path);
+      messenger
+        ..setMockMethodCallHandler(SystemChannels.platform, (call) async {
+          if (call.method == 'Clipboard.hasStrings') return {'value': false};
+          return null;
+        })
+        ..setMockMethodCallHandler(
+          const MethodChannel('pasteboard'),
+          (call) async => call.method == 'image' ? png : null,
+        );
+      addTearDown(() {
+        messenger
+          ..setMockMethodCallHandler(SystemChannels.platform, null)
+          ..setMockMethodCallHandler(const MethodChannel('pasteboard'), null);
+      });
+    });
+
+    testWidgets('Paste in the field takes the clipboard picture when it '
+        'holds no text', (tester) async {
+      await pumpChat(tester, bootChat());
+      await tester.longPress(find.byType(TextField));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Paste'));
+      await settleFiles(tester);
+      expect(find.bySemanticsLabel(RegExp(r'^pasted-.*\.png$')), findsOne);
+    });
+
+    testWidgets('Ctrl+V takes the clipboard picture too', (tester) async {
+      await pumpChat(tester, bootChat());
+      await tester.tap(find.byType(TextField));
+      await tester.pump();
+      await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
+      await tester.sendKeyEvent(LogicalKeyboardKey.keyV);
+      await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
+      await settleFiles(tester);
+      expect(find.bySemanticsLabel(RegExp(r'^pasted-.*\.png$')), findsOne);
+    });
+
+    testWidgets('a picture from the keyboard joins the message; bytes that '
+        'are no picture are refused', (tester) async {
+      await pumpChat(tester, bootChat());
+      final field = tester.widget<TextField>(find.byType(TextField));
+      void insert(Uint8List data) =>
+          field.contentInsertionConfiguration!.onContentInserted(
+            KeyboardInsertedContent(
+              mimeType: 'image/png',
+              uri: 'content://keyboard/1',
+              data: data,
+            ),
+          );
+      insert(png);
+      await settleFiles(tester);
+      expect(find.bySemanticsLabel(RegExp(r'^pasted-.*\.png$')), findsOne);
+      insert(Uint8List(0));
+      await tester.pumpAndSettle();
+      expect(find.text('Nothing to paste.'), findsOneWidget);
+    });
+  });
+}
+
+/// Lets real file work started in the test's fake time finish, step by step.
+Future<void> settleFiles(WidgetTester tester) async {
+  for (var i = 0; i < 5; i++) {
+    await tester.runAsync(
+      () => Future<void>.delayed(const Duration(milliseconds: 20)),
+    );
+    await tester.pump();
+  }
+  await tester.pumpAndSettle();
+}
+
+class _TempOnly extends Fake
+    with MockPlatformInterfaceMixin
+    implements PathProviderPlatform {
+  _TempOnly(this.path);
+
+  final String path;
+
+  @override
+  Future<String?> getTemporaryPath() async => path;
 }

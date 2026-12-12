@@ -247,6 +247,13 @@ class _ComposerState extends ConsumerState<Composer> with _ComposerInput {
                               focusNode: _focus,
                               botName: widget.botName,
                               enabled: active || transcribing,
+                              onPastePicture: () => unawaited(_addPicture()),
+                              onPictureInserted: (c) => unawaited(
+                                _addPicture(
+                                  bytes: c.data ?? Uint8List(0),
+                                  mimeType: c.mimeType,
+                                ),
+                              ),
                             )
                           : RecordingHint(progress: recording),
                     ),

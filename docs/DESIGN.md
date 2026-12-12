@@ -244,6 +244,11 @@ bar (`selectedBar`) and a semibold name. Installed once above the navigator:
   keyboard Return sends and Shift- or Option-Return starts a new line;
   Command- or Control-Return sends too (Gboard types a plain Return as a
   new line, so on Android that is the one that sends).
+  A picture can be pasted into the field as an attachment: from the
+  keyboard (Gboard's clipboard row, stickers: Android's image insertion),
+  and from the clipboard when it holds no text (the field's menu then
+  offers Paste, the system menu on iOS; Ctrl- or Command-V does the same).
+  Text on the clipboard pastes as text.
 - **Settings.** Page bar, then gateway URL, sign-in, test, save and
   connect, theme mode, notifications (Notify me; Stay connected on Android
   only), about (versions, licenses, privacy policy, royan.se/pomelu/privacy by default).

@@ -106,6 +106,22 @@ mixin _ComposerInput on ConsumerState<Composer> {
     }
   }
 
+  /// A picture from the clipboard (Paste with no text there) or from the
+  /// keyboard ([bytes], as Gboard's clipboard row or a sticker gives it).
+  Future<void> _addPicture({Uint8List? bytes, String? mimeType}) async {
+    LocalAttachment? picture;
+    try {
+      picture = bytes == null
+          ? await Attachments.pasted()
+          : await Attachments.fromBytes(bytes, mimeType: mimeType);
+    } on Object catch (e, st) {
+      log.w('pasting a picture failed', error: e, stackTrace: st);
+    }
+    if (!mounted) return;
+    if (picture == null) return _snack(context.l10n.pasteNoPicture);
+    _admit([picture]);
+  }
+
   /// A hardware keyboard, as on a tablet: Return sends, Shift or Option
   /// with it starts a new line, as in Messages; Command or Control with it
   /// sends too. The on-screen keyboard's Return types its new line through

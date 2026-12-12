@@ -79,6 +79,7 @@ https://github.com/user-attachments/assets/26f26178-d87c-4ea2-8e9b-badebdbd9699
 - **Answer the agent**: questions, approvals and secret input show up as
   cards in the chat and as notifications.
 - **Voice, photos, video and files both ways**, plus a place from a map.
+  Paste a picture straight into the message field.
   Replies can be read aloud in the bot's own voice.
 - **Share from any app** into a bot. Your bots sit in the share sheet and
   in the app icon's menu.

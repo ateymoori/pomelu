@@ -3,6 +3,8 @@ import 'dart:typed_data';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:image_picker/image_picker.dart';
+import 'package:mime/mime.dart';
+import 'package:pasteboard/pasteboard.dart';
 import 'package:path_provider/path_provider.dart';
 
 import '../../../core/utils/app_logger.dart';
@@ -76,6 +78,29 @@ abstract final class Attachments {
       for (final f in files)
         ?await fromPath(f.path, name: f.name, mimeHint: f.mime),
     ];
+  }
+
+  /// The picture on the clipboard, as a file; null when it holds none.
+  static Future<LocalAttachment?> pasted() async {
+    final bytes = await Pasteboard.image;
+    return bytes == null ? null : fromBytes(bytes);
+  }
+
+  /// [bytes] of a picture (pasted, or from the keyboard) as a file in the
+  /// temp folder, so it travels like a picked one; null when they are not
+  /// a picture.
+  static Future<LocalAttachment?> fromBytes(
+    Uint8List bytes, {
+    String? mimeType,
+  }) async {
+    final mime = mimeType ?? lookupMimeType('', headerBytes: bytes);
+    if (bytes.isEmpty || mime == null || !mime.startsWith('image/')) {
+      return null;
+    }
+    final name = 'pasted-${newId().substring(0, 8)}.${extensionFromMime(mime)}';
+    final file = File('${(await getTemporaryDirectory()).path}/$name');
+    await file.writeAsBytes(bytes, flush: true);
+    return fromPath(file.path, mimeHint: mime, kind: AttachmentKind.image);
   }
 
   static int limitFor(LocalAttachment a) => switch (a.kind) {

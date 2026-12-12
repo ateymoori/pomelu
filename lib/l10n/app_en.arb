@@ -188,6 +188,8 @@
   "attachNoApp": "No app on this phone can open {name}",
   "@attachNoApp": {"description": "Snack bar when the system has no app for a downloaded file.", "placeholders": {"name": {"type": "String"}}},
   "attachPickFailed": "Could not add the file. Check that the app may use the camera or files.",
+  "pasteNoPicture": "Nothing to paste.",
+  "@pasteNoPicture": {"description": "Snack bar after Paste in the message field when the clipboard holds neither text nor a picture."},
   "attachDownloadFailed": "Could not download {name}",
   "@attachDownloadFailed": {"description": "Snack bar when a file could not be downloaded. {name} is the file name.", "placeholders": {"name": {"type": "String"}}},
   "attachVoiceNote": "Voice note",

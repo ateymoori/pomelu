@@ -548,6 +548,9 @@ class AppLocalizationsEn extends AppLocalizations {
       'Could not add the file. Check that the app may use the camera or files.';
 
   @override
+  String get pasteNoPicture => 'Nothing to paste.';
+
+  @override
   String attachDownloadFailed(String name) {
     return 'Could not download $name';
   }

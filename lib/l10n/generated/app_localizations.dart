@@ -970,6 +970,12 @@ abstract class AppLocalizations {
   /// **'Could not add the file. Check that the app may use the camera or files.'**
   String get attachPickFailed;
 
+  /// Snack bar after Paste in the message field when the clipboard holds neither text nor a picture.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to paste.'**
+  String get pasteNoPicture;
+
   /// Snack bar when a file could not be downloaded. {name} is the file name.
   ///
   /// In en, this message translates to:
