@@ -187,6 +187,11 @@ void main() {
         reachable: false,
         failure: NetworkFailure('refused'),
       ),
+      'The gateway sent something this app did not understand':
+          const ProbeResult(
+            reachable: false,
+            failure: ProtocolFailure('not json'),
+          ),
       'This gateway runs Hermes 0.20.1. This app needs Hermes 0.21.5 or '
           'newer: update Hermes.': const ProbeResult(
         reachable: true,

@@ -85,6 +85,10 @@ class _GatewayAuthBlockState extends ConsumerState<GatewayAuthBlock> {
     final l10n = context.l10n;
     final controller = ref.read(settingsControllerProvider.notifier);
     final ready = state.username.trim().isNotEmpty && state.password.isNotEmpty;
+    // The keyboard's Done obeys the same rule as the button.
+    final VoidCallback? signIn = ready && !state.busy
+        ? () => unawaited(_signIn())
+        : null;
 
     return [
       SettingsField(
@@ -107,12 +111,12 @@ class _GatewayAuthBlockState extends ConsumerState<GatewayAuthBlock> {
           hideLabel: l10n.settingsPasswordHide,
           autofillHints: const [AutofillHints.password],
           onChanged: controller.setPassword,
-          onSubmitted: () => unawaited(_signIn()),
+          onSubmitted: () => signIn?.call(),
         ),
       ),
       FormButtonRow(
         label: state.signingIn ? l10n.settingsSigningIn : l10n.settingsSignIn,
-        onPressed: ready && !state.busy ? () => unawaited(_signIn()) : null,
+        onPressed: signIn,
       ),
     ];
   }

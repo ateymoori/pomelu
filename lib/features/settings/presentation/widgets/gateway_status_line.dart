@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/tokens.dart';
 import '../../../../core/ui/ui.dart';
+import '../../../../core/utils/failure_text.dart';
 import '../../../../core/utils/l10n_ext.dart';
 import '../../../../hermes/hermes_constants.dart';
 import '../../../../l10n/generated/app_localizations.dart';
@@ -38,8 +39,10 @@ class GatewayStatusLine extends StatelessWidget {
     if (probe == null) return const SizedBox.shrink();
 
     if (!probe.reachable) {
+      // A refused host or a page that is no gateway says so, not "offline".
+      final failure = probe.failure;
       return Text(
-        l10n.errorNetwork,
+        failure == null ? l10n.errorNetwork : failureText(context, failure),
         style: style?.copyWith(color: colors.danger),
       );
     }
