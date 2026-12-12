@@ -251,14 +251,24 @@ extension WhenConnected on HermesClient {
         s is Connected || (failOnSignIn && s is AuthRequired);
     var reached = state;
     if (next || !settles(reached)) {
-      final wait = states.firstWhere(
-        settles,
-        orElse: () => const Disconnected(),
+      // Own subscription: a timed-out firstWhere would keep listening.
+      final done = Completer<HermesConnectionState>();
+      final sub = states.listen(
+        (s) {
+          if (settles(s) && !done.isCompleted) done.complete(s);
+        },
+        onDone: () {
+          if (!done.isCompleted) done.complete(const Disconnected());
+        },
       );
       try {
-        reached = await (timeout == null ? wait : wait.timeout(timeout));
+        reached = await (timeout == null
+            ? done.future
+            : done.future.timeout(timeout));
       } on TimeoutException {
         throw NetworkFailure.notConnected;
+      } finally {
+        await sub.cancel();
       }
     }
     if (reached is AuthRequired) {

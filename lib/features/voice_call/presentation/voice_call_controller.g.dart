@@ -73,7 +73,7 @@ final class VoiceCallProvider extends $NotifierProvider<VoiceCall, CallState> {
   }
 }
 
-String _$voiceCallHash() => r'0e89fbcb51abe6fe31dc44469c378cfb5f0fed8c';
+String _$voiceCallHash() => r'e97dcf65c95e3f89bfbfc1b961824785ddfcb378';
 
 /// The app's one voice call with the server's Hermes Talk plugin.
 ///

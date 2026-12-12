@@ -111,8 +111,10 @@ answers `latest_seq`. On each `gateway.ready`:
 
 A replay call that fails on the link is tried once more. A timeout reloads the
 transcript (or reopens the session) on the same socket; only frames that never
-left drop the socket. A refused `session.activate` (`4007`: no longer live) is
-reported as a lost session and the chat resumes it again.
+left drop the socket. A refused `session.activate` (any error, such as `4001`
+not found or `4007` no longer live) is reported as a lost session and the chat
+resumes it again. A call whose large frame was still being encoded when the
+socket dropped is not sent on the next one: it fails as never sent.
 
 ## Ids
 

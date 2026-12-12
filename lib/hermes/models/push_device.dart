@@ -8,6 +8,8 @@ part 'push_device.g.dart';
 /// plugin seals each message with (32 bytes, base64).
 @freezed
 abstract class PushDevice with _$PushDevice {
+  const PushDevice._();
+
   const factory PushDevice({
     required String platform,
     required String token,
@@ -19,4 +21,8 @@ abstract class PushDevice with _$PushDevice {
 
   factory PushDevice.fromJson(Map<String, dynamic> json) =>
       _$PushDeviceFromJson(json);
+
+  /// The token and key stay out of logs and error text.
+  @override
+  String toString() => 'PushDevice(platform: $platform, sandbox: $sandbox)';
 }

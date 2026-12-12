@@ -42,6 +42,9 @@ class JsonRpcClient {
   final _handlers = <String, DeferredRequestHandler>{};
   late final StreamSubscription<String> _sub;
 
+  /// Counts [failAllPending]: a call encoded across a drop is not sent.
+  var _drops = 0;
+
   /// Frames decoding apart, in order: later frames wait behind them.
   Future<void>? _decoding;
   int _nextId = 1;
@@ -110,6 +113,7 @@ class JsonRpcClient {
       'method': method,
       'params': params,
     };
+    final drops = _drops;
     final String frame;
     try {
       frame = encodesApart(params)
@@ -119,6 +123,8 @@ class JsonRpcClient {
       throw ProtocolFailure('params of $method cannot be encoded', cause: e);
     }
     if (_closed) throw const NetworkFailure('rpc client closed');
+    // The socket it was meant for dropped while it encoded: it never left.
+    if (drops != _drops) throw NetworkFailure('link dropped before $method');
     final done = Completer<Object?>();
     final timer = Timer(timeout ?? HermesTimeouts.rpc, () {
       if (_pending.remove(id) != null) {
@@ -150,6 +156,7 @@ class JsonRpcClient {
 
   /// Fails every call in flight (the socket dropped).
   void failAllPending(HermesFailure failure) {
+    _drops++;
     final pending = [..._pending.values];
     _pending.clear();
     for (final p in pending) {

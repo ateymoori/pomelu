@@ -41,11 +41,6 @@ int get hashCode {
   return Object.hash(runtimeType,_this.platform,_this.token,_this.key,_this.sandbox);
 }
 
-@override
-String toString() {
-  final _this = this as PushDevice;
-  return 'PushDevice(platform: ${_this.platform}, token: ${_this.token}, key: ${_this.key}, sandbox: ${_this.sandbox})';
-}
 
 
 }
@@ -218,8 +213,8 @@ return $default(_that.platform,_that.token,_that.key,_that.sandbox);case _:
 /// @nodoc
 @JsonSerializable()
 
-class _PushDevice implements PushDevice {
-  const _PushDevice({required this.platform, required this.token, required this.key, this.sandbox = false});
+class _PushDevice extends PushDevice {
+  const _PushDevice({required this.platform, required this.token, required this.key, this.sandbox = false}): super._();
   factory _PushDevice.fromJson(Map<String, dynamic> json) => _$PushDeviceFromJson(json);
 
 @override final  String platform;
@@ -250,10 +245,6 @@ int get hashCode {
     return Object.hash(runtimeType,platform,token,key,sandbox);
 }
 
-@override
-String toString() {
-    return 'PushDevice(platform: $platform, token: $token, key: $key, sandbox: $sandbox)';
-}
 
 
 }

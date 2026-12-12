@@ -107,6 +107,17 @@ void main() {
         'data': 'data:x;base64,${base64Encode(bytes)}',
       });
     });
+
+    test(
+      'a drop while a large frame encodes keeps it off the next socket',
+      () async {
+        final bytes = List<int>.filled(HermesLimits.offloadJsonBytes, 7);
+        final call = client.call('file.attach', {'data': Base64Bytes(bytes)});
+        client.failAllPending(const OutcomeUnknownFailure('socket dropped'));
+        await expectLater(call, throwsA(isA<NetworkFailure>()));
+        expect(channel.sent, isEmpty);
+      },
+    );
   });
 
   group('incoming', () {
