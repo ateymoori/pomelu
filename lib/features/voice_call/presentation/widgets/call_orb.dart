@@ -88,10 +88,22 @@ class _CallOrbState extends State<CallOrb> with SingleTickerProviderStateMixin {
     }
   }
 
-  /// A tenth of the way each frame: about 150 ms to settle.
+  Duration _lastTick = Duration.zero;
+
+  /// Toward the level by the time since the last frame, so 60 and 120 Hz
+  /// screens follow the voice alike.
   void _ease() {
-    final target = widget.level.value;
-    _shown.value += (target - _shown.value) * 0.1;
+    final now = _cycle.lastElapsedDuration ?? Duration.zero;
+    final dt = now - _lastTick;
+    _lastTick = now;
+    // A new repeat starts its clock again.
+    if (dt <= Duration.zero) return;
+    final k =
+        1 -
+        math.exp(
+          -dt.inMicroseconds / context.motion.callLevelEase.inMicroseconds,
+        );
+    _shown.value += (widget.level.value - _shown.value) * k;
   }
 
   @override

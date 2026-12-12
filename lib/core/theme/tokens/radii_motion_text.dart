@@ -58,6 +58,9 @@ class Motion {
 
   /// How long the call page says "Call ended" before it closes.
   final Duration callEndHold = const Duration(milliseconds: 1100);
+
+  /// How fast the call orb follows the voice: its time constant.
+  final Duration callLevelEase = const Duration(milliseconds: 160);
 }
 
 /// Type ladder (dp), after Apple's Dynamic Type.
