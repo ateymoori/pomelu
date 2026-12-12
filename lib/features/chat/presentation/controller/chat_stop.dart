@@ -15,6 +15,8 @@ mixin _Stop on _$ChatController, _Session {
     run.stopGuard = Timer(AppConfig.interruptGrace, () {
       if (run.live && state.stopRequested) {
         state = state.copyWith(running: false, stopRequested: false);
+        // A turn queued behind the stuck one goes out now.
+        unawaited(_drain(run));
       }
     });
     try {

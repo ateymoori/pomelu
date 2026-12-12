@@ -75,7 +75,7 @@ mixin _Edits on _$ChatController, _Session, _Outbox, _Conversations {
   /// to [show] it again, or null when it has no durable id yet.
   Future<int?> hide(String id) async {
     final run = _live;
-    if (run == null || state.running) return null;
+    if (run == null) return null;
     final rowId = (await _durableRow(run, id))?.rowId;
     if (rowId == null || !run.live) return null;
     _setHidden(run, {...state.hidden, rowId});

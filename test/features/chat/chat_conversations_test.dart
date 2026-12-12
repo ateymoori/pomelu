@@ -288,4 +288,12 @@ void main() {
     chatOf(rig).show(1);
     expect(stateOf(rig).hidden, isEmpty);
   });
+
+  test('a saved row can be hidden while a turn runs', () async {
+    final rig = await open();
+    rig.client.emit(ev(EventNames.messageStart));
+    await pumpEventQueue();
+    expect(stateOf(rig).running, isTrue);
+    expect(await chatOf(rig).hide('row-1'), 1);
+  });
 }
