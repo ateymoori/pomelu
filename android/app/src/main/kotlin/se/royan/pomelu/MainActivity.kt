@@ -35,6 +35,9 @@ class MainActivity : FlutterActivity() {
     /** Dart's `microphone` call, parked while the system asks. */
     private var micWaiter: MethodChannel.Result? = null
 
+    /** The microphone was asked for before this ask (see [micAnswer]). */
+    private var micAskedBefore = false
+
     /** This app's own providers: a share may not open a stream through one. */
     private val ownAuthorities: Set<String> by lazy {
         val info = try {
@@ -142,8 +145,12 @@ class MainActivity : FlutterActivity() {
      */
     private fun askMicrophone(result: MethodChannel.Result) {
         val wanted = mutableListOf<String>()
-        if (!granted(Manifest.permission.RECORD_AUDIO)) wanted.add(Manifest.permission.RECORD_AUDIO)
         val prefs = getSharedPreferences(CALL_PREFS, MODE_PRIVATE)
+        if (!granted(Manifest.permission.RECORD_AUDIO)) {
+            wanted.add(Manifest.permission.RECORD_AUDIO)
+            micAskedBefore = prefs.getBoolean(MIC_ASKED, false)
+            prefs.edit().putBoolean(MIC_ASKED, true).apply()
+        }
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
             !granted(Manifest.permission.BLUETOOTH_CONNECT) &&
             !prefs.getBoolean(BLUETOOTH_ASKED, false)
@@ -164,10 +171,15 @@ class MainActivity : FlutterActivity() {
     private fun granted(permission: String) =
         checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
 
+    /**
+     * No rationale after a refusal means "don't ask again", but also a first
+     * dialog dismissed: only a refusal after an earlier ask is `blocked`.
+     */
     private fun micAnswer(): String = when {
         granted(Manifest.permission.RECORD_AUDIO) -> "granted"
         shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO) -> "denied"
-        else -> "blocked"
+        micAskedBefore -> "blocked"
+        else -> "denied"
     }
 
     override fun onRequestPermissionsResult(
@@ -186,6 +198,10 @@ class MainActivity : FlutterActivity() {
         if (isShare(intent)) "/" else super.getInitialRoute()
 
     override fun onNewIntent(intent: Intent) {
+        if (intent.getBooleanExtra(CallService.EXTRA_OPEN_CALL, false)) {
+            intent.removeExtra(CallService.EXTRA_OPEN_CALL)
+            CallService.openPage()
+        }
         if (isShare(intent)) {
             handleShare(intent)
             // Flutter would push `intent.data` as a route.
@@ -343,6 +359,7 @@ class MainActivity : FlutterActivity() {
         private const val CALL_EVENTS = "$PREFIX/call/events"
         private const val CALL_PREFS = "call"
         private const val BLUETOOTH_ASKED = "bluetoothAsked"
+        private const val MIC_ASKED = "micAsked"
 
         /** Not a plugin's: flutter_webrtc and the others use their own codes. */
         private const val MIC_REQUEST = 7301

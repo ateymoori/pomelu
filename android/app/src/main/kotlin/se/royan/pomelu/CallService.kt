@@ -1,12 +1,15 @@
 package se.royan.pomelu
 
+import android.Manifest
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
+import android.app.Person
 import android.app.Service
 import android.content.Context
 import android.content.Intent
+import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.media.AudioManager
 import android.media.AudioRecordingConfiguration
@@ -38,6 +41,8 @@ class CallService : Service() {
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         if (intent?.action == ACTION_HANG_UP) {
             emit(mapOf("type" to "hangUp"))
+            // A row left from an ended call: do not stay started for it.
+            if (!running) stopSelf(startId)
             return START_NOT_STICKY
         }
         val type = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
@@ -85,6 +90,9 @@ class CallService : Service() {
         private const val CHANNEL_ID = "hermes.call"
         private const val NOTIFICATION_ID = 1002
         private const val ACTION_HANG_UP = "se.royan.pomelu.call.HANG_UP"
+
+        /** On the row's launch intent: MainActivity asks Dart for the call page. */
+        const val EXTRA_OPEN_CALL = "se.royan.pomelu.call.OPEN"
         private val main = Handler(Looper.getMainLooper())
 
         @Volatile
@@ -121,10 +129,19 @@ class CallService : Service() {
 
         private fun emit(event: Map<String, Any>) = main.post { sink?.success(event) }
 
+        /** The row was tapped: Dart shows the call page, if a call runs. */
+        fun openPage() = emit(mapOf("type" to "open"))
+
         /** The Dart side of `PlatformChannels.call`: `start`, `stop` (`microphone` is MainActivity's). */
         fun handler(context: Context) = MethodChannel.MethodCallHandler { call, result ->
             when (call.method) {
-                "start" -> try {
+                // Android 14+ refuses a microphone service without it,
+                // after the start: refuse here, before.
+                "start" -> if (context.checkSelfPermission(Manifest.permission.RECORD_AUDIO) !=
+                    PackageManager.PERMISSION_GRANTED
+                ) {
+                    result.error("noMicrophone", "RECORD_AUDIO not granted", null)
+                } else try {
                     title = call.argument("title")
                     body = call.argument("body")
                     hangUpLabel = call.argument("hangUp")
@@ -182,6 +199,10 @@ class CallService : Service() {
                 audio.addOnModeChangedListener(context.mainExecutor, watch)
                 modeWatch = watch
             }
+            // A phone call already on gives no change to hear.
+            if (audio.mode == AudioManager.MODE_IN_CALL || audio.mode == AudioManager.MODE_CALL_SCREENING) {
+                emit(mapOf("type" to "phoneCall"))
+            }
         }
 
         private fun unwatchAudio(context: Context) {
@@ -199,6 +220,7 @@ class CallService : Service() {
             ensureChannel(context)
             val launch = Intent(context, MainActivity::class.java)
                 .addFlags(Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_NEW_TASK)
+                .putExtra(EXTRA_OPEN_CALL, true)
             val open = PendingIntent.getActivity(
                 context,
                 0,
@@ -211,8 +233,9 @@ class CallService : Service() {
                 Intent(context, CallService::class.java).setAction(ACTION_HANG_UP),
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE,
             )
-            return Notification.Builder(context, CHANNEL_ID)
-                .setContentTitle(title ?: context.getString(R.string.call_default_title))
+            val name = title ?: context.getString(R.string.call_default_title)
+            val builder = Notification.Builder(context, CHANNEL_ID)
+                .setContentTitle(name)
                 .setContentText(body)
                 .setSmallIcon(R.drawable.ic_stat_notify)
                 .setContentIntent(open)
@@ -220,6 +243,18 @@ class CallService : Service() {
                 .setShowWhen(true)
                 .setUsesChronometer(true)
                 .setCategory(Notification.CATEGORY_CALL)
+                // Its own group: never folded under the Stay connected row,
+                // where the hang-up button would hide.
+                .setGroup(CHANNEL_ID)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+                // The system's call row: on top, a hang-up button always in
+                // sight, and the status bar's call chip.
+                val caller = Person.Builder().setName(name).setImportant(true).build()
+                return builder
+                    .setStyle(Notification.CallStyle.forOngoingCall(caller, hangUp))
+                    .build()
+            }
+            return builder
                 .addAction(
                     Notification.Action.Builder(
                         null,
