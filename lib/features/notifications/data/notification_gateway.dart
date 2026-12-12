@@ -85,7 +85,7 @@ class LocalNotificationGateway implements NotificationGateway {
   final FlutterLocalNotificationsPlugin _plugin;
   final PlatformInfo _platform;
   final _taps = StreamController<String>.broadcast();
-  bool _initialized = false;
+  Future<void>? _init;
 
   /// False once the platform side proved missing: everything is a no-op.
   bool _usable = true;
@@ -123,9 +123,11 @@ class LocalNotificationGateway implements NotificationGateway {
   Stream<String> get taps => _taps.stream;
 
   @override
-  Future<void> initialize() async {
-    if (_initialized) return;
-    _initialized = true;
+  Future<void> initialize() => _init ??= _initialize();
+
+  // One run for all callers: a second one awaits the first, so a launch
+  // route and the channels are ready when it returns.
+  Future<void> _initialize() async {
     try {
       await _plugin.initialize(
         settings: const InitializationSettings(

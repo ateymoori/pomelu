@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:hermes/features/notifications/data/notification_gateway.dart';
@@ -161,6 +163,8 @@ void main() {
       final gateway = LocalNotificationGateway(plugin: plugin);
       final routes = <String>[];
       gateway.taps.listen(routes.add);
+      // The provider starts it unawaited; a second caller still waits.
+      unawaited(gateway.initialize());
 
       expect(await gateway.launchRoute(), '/chat/nova');
       expect(await gateway.launchRoute(), isNull);
