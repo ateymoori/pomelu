@@ -1078,6 +1078,36 @@ abstract class AppLocalizations {
   /// **'Something went wrong'**
   String get errorUnknown;
 
+  /// The gateway refused an action with a reason code this app has no sentence for.
+  ///
+  /// In en, this message translates to:
+  /// **'The gateway could not do this. Try again.'**
+  String get errorRefused;
+
+  /// The gateway answered not_found for the chat's session.
+  ///
+  /// In en, this message translates to:
+  /// **'The gateway no longer has this conversation. Try again to open it fresh.'**
+  String get errorRefusedNotFound;
+
+  /// The gateway refused an action because a turn is running.
+  ///
+  /// In en, this message translates to:
+  /// **'The bot is busy with a reply. Try again when it ends.'**
+  String get errorRefusedBusy;
+
+  /// The gateway refused an edit because the session moved on (another turn or device).
+  ///
+  /// In en, this message translates to:
+  /// **'The chat changed meanwhile. Try again.'**
+  String get errorRefusedChanged;
+
+  /// The gateway refused an action while it restarts.
+  ///
+  /// In en, this message translates to:
+  /// **'The gateway is restarting. Try again in a moment.'**
+  String get errorRefusedRestarting;
+
   /// No description provided for @actionRetry.
   ///
   /// In en, this message translates to:

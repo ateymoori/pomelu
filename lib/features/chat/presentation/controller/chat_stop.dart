@@ -23,6 +23,7 @@ mixin _Stop on _$ChatController, _Session {
     try {
       await run.api.interrupt(runtimeId);
     } on HermesFailure catch (e) {
+      log.w('stop failed', error: e);
       run.stopGuard?.cancel();
       if (run.live) state = state.copyWith(stopRequested: false, error: e);
     }

@@ -238,22 +238,27 @@ void main() {
     await tester.pump(const Duration(seconds: 1));
   });
 
-  testWidgets('the header folds hidden messages into ⋯ on a narrow pane; '
-      'with nothing to fold there is no ⋯', (tester) async {
+  testWidgets('a narrow header folds a new conversation and hidden '
+      'messages into ⋯; a wide one shows them as buttons', (tester) async {
     final rig = bootChat(
       api: ScriptedApi()
         ..rows = const [SessionMessage(role: 'user', text: 'hi', rowId: 1)],
     );
     await pumpChat(tester, rig, width: 360);
-    expect(find.byKey(const Key('chat-top-more')), findsNothing);
-
     await chatOf(rig).hide('row-1');
     await pumpChat(tester, rig, width: 360);
-    expect(find.byKey(const Key('chat-top-more')), findsOneWidget);
     expect(find.byKey(const Key('chat-top-hidden')), findsNothing);
+    await tester.tap(find.byKey(const Key('chat-top-more')));
+    await tester.pumpAndSettle();
+    expect(find.byKey(const Key('chat-top-hidden')), findsOneWidget);
+    await tester.tap(find.byKey(const Key('chat-top-new')));
+    await tester.pumpAndSettle();
+    expect(find.text('New conversation'), findsOneWidget);
+
     await pumpChat(tester, rig, width: 840);
     expect(find.byKey(const Key('chat-top-more')), findsNothing);
     expect(find.byKey(const Key('chat-top-hidden')), findsOneWidget);
+    expect(find.byKey(const Key('chat-top-new')), findsOneWidget);
   });
 
   testWidgets("the title capsule opens the bot's details", (tester) async {

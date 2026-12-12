@@ -32,6 +32,22 @@ void main() {
       l10n.errorServer('Title already in use'),
     );
     expect(failureText(context, const ServerFailure('')), l10n.errorUnknown);
+    // A gateway's reason code is never shown as is.
+    expect(
+      failureText(context, const ServerFailure('not_found', rpcCode: 4001)),
+      l10n.errorRefusedNotFound,
+    );
+    expect(
+      failureText(context, const ServerFailure('invalid_params')),
+      l10n.errorRefused,
+    );
+    expect(
+      failureText(
+        context,
+        const ServerFailure('unknown method: session.archive', rpcCode: -32601),
+      ),
+      l10n.errorNotSupported,
+    );
     expect(failureText(context, StateError('raw')), l10n.errorUnknown);
   });
 

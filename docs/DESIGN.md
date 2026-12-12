@@ -207,8 +207,10 @@ bar (`selectedBar`) and a semibold name. Installed once above the navigator:
   hidden-messages eye (when any), context meter (the percent used, warning
   and danger colors as it fills), voice call (when the server's Hermes
   Talk plugin can take one; a waveform with a dot during a call), screen
-  (when the bot has one), find. Below `headerWideMin` the eye and the screen fold into a ⋯
-  menu, shown only when one of them is there. Assistant replies are
+  (when the bot has one), find, new conversation (the pencil, as `/new`;
+  the old one stays above). Below `headerWideMin` new conversation, the eye
+  and the screen fold into a ⋯ menu. Errors are sentences: a gateway's
+  reason code (`not_found`) is never shown, only logged. Assistant replies are
   Markdown across the column, no bubble (tables: as wide as the column with
   wrapped cells, sideways scroll only when whole words do not fit; rounded
   corners, header in `toolSurface`, every other row in `tableStripe`); reasoning is one collapsed

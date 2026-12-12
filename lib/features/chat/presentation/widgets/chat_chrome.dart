@@ -12,17 +12,20 @@ import '../../../bot_screen/presentation/widgets/screen_action.dart';
 import '../../../voice_call/presentation/widgets/call_action.dart';
 import '../../domain/chat_target.dart';
 import '../../domain/model_catalog.dart';
+import '../../domain/slash_command.dart';
 import '../chat_controller.dart';
+import 'chat_icons.dart';
 import 'context_meter.dart';
 import 'message_search.dart';
 
 /// The chat pane's header: the bot's name over its model in a glass
-/// capsule that opens the bot's details, then hidden messages, the context
-/// ring, the bot's screen (when it has one), a voice call (when the server
-/// takes one) and find as glass buttons, in
-/// the reading column. It has no bar: the transcript scrolls on under the
-/// floating glass. On a narrow pane (by the pane's width, not the window's)
-/// hidden messages and the screen fold into one overflow menu.
+/// capsule that opens the bot's details, then a voice call (when the server
+/// takes one), hidden messages, the context ring, the bot's screen (when it
+/// has one), find and a new conversation as glass buttons, in the reading
+/// column. It has no bar: the transcript scrolls on under the floating
+/// glass. On a narrow pane (by the pane's width, not the window's) a new
+/// conversation, hidden messages and the screen fold into one overflow
+/// menu.
 class ChatTopActions extends StatelessWidget {
   const ChatTopActions({
     required this.target,
@@ -87,6 +90,7 @@ class ChatTopActions extends StatelessWidget {
                   tooltip: context.l10n.chatSearchOpen,
                   onPressed: MessageSearchLauncher.of(context)?.open,
                 ),
+                if (!compact) _NewConversationAction(target: target),
               ],
             ),
           ),
@@ -160,6 +164,36 @@ class _ChatTitle extends StatelessWidget {
   }
 }
 
+/// Whether a new conversation can start now (as `/new` in the composer).
+bool _canStartOver(WidgetRef ref, ChatTarget target) =>
+    ref.watch(chatControllerProvider(target).select((s) => s.canDeliver));
+
+void _startOver(WidgetRef ref, ChatTarget target) => unawaited(
+  ref
+      .read(chatControllerProvider(target).notifier)
+      .runSlash(SlashCommand.newConversation),
+);
+
+/// A new conversation in the same chat; the old one stays above.
+class _NewConversationAction extends ConsumerWidget {
+  const _NewConversationAction({required this.target});
+
+  final ChatTarget target;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) => Padding(
+    padding: EdgeInsetsDirectional.only(start: context.spacing.iconGap),
+    child: AppIconButton(
+      key: const Key('chat-top-new'),
+      icon: SlashCommand.newConversation.icon,
+      tooltip: context.l10n.chatNewConversation,
+      onPressed: _canStartOver(ref, target)
+          ? () => _startOver(ref, target)
+          : null,
+    ),
+  );
+}
+
 int _hiddenCount(WidgetRef ref, ChatTarget target) =>
     ref.watch(chatControllerProvider(target).select((s) => s.hidden.length));
 
@@ -209,10 +243,10 @@ Future<void> _offerHidden(
 }
 
 /// What the ⋯ menu picked.
-enum _More { hidden, screen }
+enum _More { newConversation, hidden, screen }
 
-/// Hidden messages and the bot's screen on a narrow pane; nothing when
-/// there is neither.
+/// A new conversation, hidden messages and the bot's screen on a narrow
+/// pane.
 class _MoreActions extends ConsumerWidget {
   const _MoreActions({required this.target});
 
@@ -223,7 +257,7 @@ class _MoreActions extends ConsumerWidget {
     final l10n = context.l10n;
     final count = _hiddenCount(ref, target);
     final screen = watchBotScreen(ref, target.profile);
-    if (count == 0 && screen == null) return const SizedBox.shrink();
+    final canStartOver = _canStartOver(ref, target);
     return Padding(
       padding: EdgeInsetsDirectional.only(end: context.spacing.iconGap),
       child: AppIconButton(
@@ -238,6 +272,13 @@ class _MoreActions extends ConsumerWidget {
           final picked = await showAppMenu<_More>(
             context,
             items: [
+              AppMenuItem(
+                key: const Key('chat-top-new'),
+                value: _More.newConversation,
+                label: l10n.chatNewConversation,
+                icon: SlashCommand.newConversation.icon,
+                enabled: canStartOver,
+              ),
               if (count > 0)
                 AppMenuItem(
                   key: const Key('chat-top-hidden'),
@@ -257,6 +298,8 @@ class _MoreActions extends ConsumerWidget {
           );
           if (!context.mounted) return;
           switch (picked) {
+            case _More.newConversation:
+              _startOver(ref, target);
             case _More.hidden:
               await _offerHidden(context, ref, target, count);
             case _More.screen:

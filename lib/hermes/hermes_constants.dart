@@ -263,6 +263,20 @@ abstract final class HermesProtocol {
   /// it does not take; `data.fields` names the keys.
   static const String invalidParamsReason = 'invalid_params';
 
+  /// Reason codes a canonical gateway refuses with, as the error's text.
+  static const String refusedNotFound = 'not_found';
+  static const String refusedBusy = 'session_busy';
+  static const Set<String> refusedChanged = {
+    'revision_conflict',
+    'stale_generation',
+  };
+  static const Set<String> refusedRestarting = {
+    'runtime_retired',
+    'runtime_draining',
+    'draining',
+  };
+  static const String refusedDenied = 'permission_denied';
+
   /// JSON-RPC answer to a server request whose handler failed.
   static const int errServer = -32000;
 

@@ -620,6 +620,24 @@ class AppLocalizationsEn extends AppLocalizations {
   String get errorUnknown => 'Something went wrong';
 
   @override
+  String get errorRefused => 'The gateway could not do this. Try again.';
+
+  @override
+  String get errorRefusedNotFound =>
+      'The gateway no longer has this conversation. Try again to open it fresh.';
+
+  @override
+  String get errorRefusedBusy =>
+      'The bot is busy with a reply. Try again when it ends.';
+
+  @override
+  String get errorRefusedChanged => 'The chat changed meanwhile. Try again.';
+
+  @override
+  String get errorRefusedRestarting =>
+      'The gateway is restarting. Try again in a moment.';
+
+  @override
   String get actionRetry => 'Retry';
 
   @override
