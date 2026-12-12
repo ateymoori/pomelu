@@ -14,9 +14,10 @@ mixin _Stop on _$ChatController, _Session {
     run.stopGuard?.cancel();
     run.stopGuard = Timer(AppConfig.interruptGrace, () {
       if (run.live && state.stopRequested) {
+        // No drain here: the stuck turn's late `message.complete` would
+        // end the queued turn that went out instead. It goes on the next
+        // send, reconnect or return to the app.
         state = state.copyWith(running: false, stopRequested: false);
-        // A turn queued behind the stuck one goes out now.
-        unawaited(_drain(run));
       }
     });
     try {

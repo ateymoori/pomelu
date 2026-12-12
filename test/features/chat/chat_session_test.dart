@@ -59,20 +59,18 @@ void main() {
     },
   );
 
-  test('a stop the gateway never ends frees the chat and sends what '
-      'waited behind it', () {
+  test('a stop the gateway never ends frees the chat after a grace', () {
     fakeAsync((time) {
       final rig = bootChat();
       time.elapse(Duration.zero);
       rig.client.emit(ev(EventNames.messageStart));
       time.elapse(Duration.zero);
-      unawaited(chatOf(rig).send('next'));
       unawaited(chatOf(rig).stop());
-      time.elapse(Duration.zero);
-      expect(rig.api.prompts, isEmpty);
-      time.elapse(AppConfig.interruptGrace);
+      time.elapse(AppConfig.interruptGrace - const Duration(seconds: 1));
+      expect(stateOf(rig).running, isTrue);
+      time.elapse(const Duration(seconds: 1));
+      expect(stateOf(rig).running, isFalse);
       expect(stateOf(rig).stopRequested, isFalse);
-      expect(rig.api.prompts, ['next'], reason: 'the queued turn went out');
     });
   });
 
