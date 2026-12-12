@@ -66,21 +66,18 @@ class LocationMap extends StatelessWidget {
             headingSectorColor: colors.accent,
           ),
         ),
-        RichAttributionWidget(
-          alignment: AttributionAlignment.bottomLeft,
-          showFlutterMapAttribution: false,
-          popupBackgroundColor: surfaces.surfaceElevated,
-          attributions: [
-            TextSourceAttribution(
-              AppConfig.mapAttribution,
-              onTap: () => unawaited(
-                launchUrl(
-                  Uri.parse(AppConfig.mapAttributionUrl),
-                  mode: LaunchMode.externalApplication,
-                ),
+        ExpandableAttributionLayer(
+          alignment: Alignment.bottomLeft,
+          backgroundColor: surfaces.surfaceElevated,
+          expandedBuilder: (context) => TextButton(
+            onPressed: () => unawaited(
+              launchUrl(
+                Uri.parse(AppConfig.mapAttributionUrl),
+                mode: LaunchMode.externalApplication,
               ),
             ),
-          ],
+            child: const Text(AppConfig.mapAttribution),
+          ),
         ),
       ],
     );
