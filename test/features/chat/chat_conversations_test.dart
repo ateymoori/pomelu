@@ -60,6 +60,14 @@ void main() {
       },
     );
 
+    test('on a conversation not yet written in makes none', () async {
+      final rig = bootChat();
+      await pumpEventQueue();
+      await chatOf(rig).startOver();
+      expect(stateOf(rig).storedId, 'stored-1');
+      expect(rig.api.archives, isEmpty);
+    });
+
     test('a failed create leaves the old chat as it was', () async {
       final rig = await open(
         ScriptedApi()..nextCreateFailure = const NetworkFailure('down'),
@@ -153,6 +161,31 @@ void main() {
     await chatOf(rig).loadEarlier();
     expect(stateOf(rig).earlier.map((m) => m.text), ['before the move', '']);
     expect(stateOf(rig).earlierCursor, 'aside');
+  });
+
+  test('a Bot Chat a canonical gateway archived untitled loads above; an '
+      'empty one between is skipped', () async {
+    DateTime at(int day) => DateTime.utc(2026, 12, day);
+    final api = ScriptedApi();
+    api.chain['stored-1'] = SessionSummary(id: 'stored-1', startedAt: at(13));
+    final empty = SessionSummary(
+      id: 'empty',
+      archived: true,
+      startedAt: at(12),
+    );
+    api.chain['empty'] = empty;
+    api.appListed = [
+      empty,
+      SessionSummary(id: 'kept', title: 'Weather', startedAt: at(11)),
+      SessionSummary(id: 'retired', archived: true, startedAt: at(8)),
+    ];
+    api.stored['retired'] = const [
+      SessionMessage(role: 'user', text: 'last week'),
+    ];
+    final rig = await open(api);
+    await chatOf(rig).loadEarlier();
+    expect(stateOf(rig).earlier.map((m) => m.text), ['last week', '']);
+    expect(stateOf(rig).earlierCursor, 'retired');
   });
 
   testWidgets('an empty chat shows the conversation the gateway moved aside', (

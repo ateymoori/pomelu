@@ -292,8 +292,11 @@ class HermesApi
       HermesPaths.sessions,
       query: {
         'profile': profile,
-        'sources':
-            '${HermesProtocol.sourceName},${HermesProtocol.legacySource}',
+        'sources': [
+          HermesProtocol.sourceName,
+          HermesProtocol.legacySource,
+          HermesProtocol.localSource,
+        ].join(','),
         'archived': 'include',
         'limit': '${HermesLimits.sessionListPage}',
         'offset': '$offset',

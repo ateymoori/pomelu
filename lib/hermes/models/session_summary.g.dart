@@ -34,6 +34,9 @@ _SessionSummary _$SessionSummaryFromJson(Map<String, dynamic> json) =>
       hidden: json['hidden'] == null
           ? false
           : const LooseBool().fromJson(json['hidden']),
+      archived: json['archived'] == null
+          ? false
+          : const LooseBool().fromJson(json['archived']),
       isActive: json['is_active'] == null
           ? false
           : const LooseBool().fromJson(json['is_active']),
@@ -55,5 +58,6 @@ Map<String, dynamic> _$SessionSummaryToJson(_SessionSummary instance) =>
       'resolved_id': const LooseStringOrNull().toJson(instance.resolvedId),
       'end_reason': const LooseStringOrNull().toJson(instance.endReason),
       'hidden': const LooseBool().toJson(instance.hidden),
+      'archived': const LooseBool().toJson(instance.archived),
       'is_active': const LooseBool().toJson(instance.isActive),
     };

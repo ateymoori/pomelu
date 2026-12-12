@@ -16,7 +16,9 @@ mixin _Conversations on _$ChatController, _Session, _Outbox, _Stop {
   }
 
   /// The newest Bot Chat of this bot the gateway moved aside before
-  /// [before]: no link leads back to it, yet it is this chat's history.
+  /// [before]: no link leads back to it, yet it is this chat's history. An
+  /// older gateway renames it `Bot Chat (…`; a canonical one (Hermes 1.0.3+)
+  /// archives it untitled.
   Future<String?> _movedAsideBefore(_Run run, DateTime? before) async {
     if (before == null) return null;
     final rows = <SessionSummary>[];
@@ -30,7 +32,8 @@ mixin _Conversations on _$ChatController, _Session, _Outbox, _Stop {
     }
     final aside = [
       for (final r in rows)
-        if (r.title.startsWith(HermesProtocol.movedAsidePrefix) &&
+        if ((r.title.startsWith(HermesProtocol.movedAsidePrefix) ||
+                (r.archived && r.title.isEmpty)) &&
             (r.startedAt?.isBefore(before) ?? false))
           r,
     ]..sort((a, b) => b.startedAt!.compareTo(a.startedAt!));
@@ -75,17 +78,24 @@ mixin _Conversations on _$ChatController, _Session, _Outbox, _Stop {
         : state.storedId;
     if (from.isEmpty) return;
     try {
-      final previous = await _previous(run, from);
-      if (!run.live) return;
-      if (previous == null) {
+      String? previous = from;
+      var rows = const <SessionMessage>[];
+      // An empty conversation (a new one never written in) is skipped.
+      for (var hop = 0; hop < AppConfig.conversationWalkLimit; hop++) {
+        previous = await _previous(run, previous!);
+        if (!run.live) return;
+        if (previous == null) break;
+        rows = await run.api.storedMessages(
+          storedId: previous,
+          profile: target.profile,
+        );
+        if (!run.live) return;
+        if (rows.isNotEmpty) break;
+      }
+      if (previous == null || rows.isEmpty) {
         state = state.copyWith(earlierDone: true);
         return;
       }
-      final rows = await run.api.storedMessages(
-        storedId: previous,
-        profile: target.profile,
-      );
-      if (!run.live) return;
       run.earlierFailedAt = null;
       state = state.copyWith(
         earlier: [
@@ -110,7 +120,10 @@ mixin _Conversations on _$ChatController, _Session, _Outbox, _Stop {
   }
 
   Future<void> _startOver(_Run run) async {
-    if (!state.isReady) return;
+    // Nothing said yet: this conversation is already new.
+    if (!state.isReady || (state.messages.isEmpty && state.outbox.isEmpty)) {
+      return;
+    }
     if (state.running) await stop();
     if (!run.live) return;
     // Unanswered turns belong to the conversation that ends: settle them

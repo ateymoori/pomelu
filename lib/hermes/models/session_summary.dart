@@ -31,6 +31,7 @@ abstract class SessionSummary with _$SessionSummary {
     /// only on a single-session read.
     @JsonKey(name: 'end_reason') @LooseStringOrNull() String? endReason,
     @LooseBool() @Default(false) bool hidden,
+    @LooseBool() @Default(false) bool archived,
     @JsonKey(name: 'is_active') @LooseBool() @Default(false) bool isActive,
   }) = _SessionSummary;
 

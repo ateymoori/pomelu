@@ -197,6 +197,10 @@ abstract final class HermesProtocol {
   static const String sourceName = 'gui';
   static const String legacySource = 'mobile';
 
+  /// The source a canonical gateway (Hermes 1.0.3+) gives this app's chat
+  /// once a turn ran in it.
+  static const String localSource = 'local';
+
   /// Title start of a Bot Chat the gateway moved aside, followed by the
   /// source and the session id.
   static const String movedAsidePrefix = 'Bot Chat (';
