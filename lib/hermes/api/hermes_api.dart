@@ -111,7 +111,7 @@ class HermesApi
     bool followProfileConfig = false,
     String? parentSessionId,
   }) async => _resumed(
-    await _client.call(HermesMethods.sessionCreate, {
+    await _callLenient(HermesMethods.sessionCreate, {
       'profile': profile,
       'cols': HermesLimits.terminalCols,
       'source': HermesProtocol.sourceName,
@@ -129,7 +129,7 @@ class HermesApi
     required String profile,
     bool deferHistory = true,
   }) async => _resumed(
-    await _client.call(HermesMethods.sessionResume, {
+    await _callLenient(HermesMethods.sessionResume, {
       'session_id': storedId,
       'profile': profile,
       'cols': HermesLimits.terminalCols,
@@ -341,16 +341,56 @@ class HermesApi
     }
   }
 
-  /// Stops the running turn.
+  /// Stops the running turn. A strict gateway stops only the turn it is
+  /// told the number of: the newest it reported.
   Future<void> interrupt(String runtimeId) =>
-      _client.call(HermesMethods.sessionInterrupt, {'session_id': runtimeId});
+      _client.call(HermesMethods.sessionInterrupt, {
+        'session_id': runtimeId,
+        'execution_generation': ?_client.executionGeneration(runtimeId),
+      });
 
-  static SessionResume _resumed(Map<String, dynamic> res) {
+  SessionResume _resumed(Map<String, dynamic> res) {
     final resume = parseObject(res, SessionResume.fromJson, what: 'session');
     if (resume.sessionId.isEmpty) {
       throw const ProtocolFailure('the gateway answered without a session id');
     }
+    _client.noteExecutionGeneration(
+      resume.sessionId,
+      res['execution_generation'],
+    );
     return resume;
+  }
+
+  /// Calls [method]. A strict gateway refuses a key it does not take and
+  /// names it; older gateways need some of those keys. So the call goes once
+  /// more without the named keys, unless the key is `session_id` or
+  /// `profile`.
+  Future<Map<String, dynamic>> _callLenient(
+    String method,
+    Map<String, dynamic> params,
+    Duration timeout,
+  ) async {
+    try {
+      return await _client.call(method, params, timeout);
+    } on ServerFailure catch (e) {
+      final data = e.data;
+      final fields = data is Map ? data['fields'] : null;
+      final refused = fields is List ? fields.map((f) => '$f').toSet() : null;
+      if (data is! Map ||
+          data['reason'] != HermesProtocol.invalidParamsReason ||
+          refused == null ||
+          refused.isEmpty ||
+          !refused.every(params.containsKey) ||
+          refused.contains('session_id') ||
+          refused.contains('profile')) {
+        rethrow;
+      }
+      _client.log('$method refused $refused; sending it without them');
+      return _client.call(method, {
+        for (final MapEntry(:key, :value) in params.entries)
+          if (!refused.contains(key)) key: value,
+      }, timeout);
+    }
   }
 }
 

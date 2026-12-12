@@ -97,6 +97,7 @@ class HermesClient {
   late final _replay = _Replay(this);
 
   final _events = StreamController<GatewayEvent>.broadcast();
+  final Map<String, int> _generations = {};
   final _states = StreamController<HermesConnectionState>.broadcast();
   HermesConnectionState _state = const Disconnected();
   bool _disposed = false;
@@ -163,7 +164,20 @@ class HermesClient {
   void watchSession(String runtimeId) => _replay.watchSession(runtimeId);
 
   /// Undoes [watchSession].
-  void unwatchSession(String runtimeId) => _replay.unwatchSession(runtimeId);
+  void unwatchSession(String runtimeId) {
+    _replay.unwatchSession(runtimeId);
+    _generations.remove(runtimeId);
+  }
+
+  /// The number of the newest turn of [runtimeId] (`execution_generation`);
+  /// null until a strict gateway reports one. Its `session.interrupt` needs
+  /// it.
+  int? executionGeneration(String runtimeId) => _generations[runtimeId];
+
+  /// Keeps [raw] as the newest turn number of [runtimeId] when it is one.
+  void noteExecutionGeneration(String runtimeId, Object? raw) {
+    if (raw is int && runtimeId.isNotEmpty) _generations[runtimeId] = raw;
+  }
 
   /// Looks for the new session token of an un-gated gateway (a restarted
   /// dashboard shows it on its index page) and keeps it through

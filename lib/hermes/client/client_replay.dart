@@ -68,6 +68,7 @@ class _Replay {
       _lastSeq[ev.sessionId] = seq;
     }
     if (ev.type == EventNames.requestCancel) _c.requests.cancel(ev.text('id'));
+    _c.noteExecutionGeneration(ev.sessionId, ev['execution_generation']);
     _emit(ev);
   }
 

@@ -259,6 +259,10 @@ abstract final class HermesProtocol {
   static const int errMethodNotFound = -32601;
   static const int errInvalidParams = -32602;
 
+  /// `data.reason` of a call a strict (canonical) gateway refused for a key
+  /// it does not take; `data.fields` names the keys.
+  static const String invalidParamsReason = 'invalid_params';
+
   /// JSON-RPC answer to a server request whose handler failed.
   static const int errServer = -32000;
 

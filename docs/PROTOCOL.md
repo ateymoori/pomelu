@@ -189,6 +189,13 @@ message `{enc}`, high priority.
 
 ## Methods used
 
+Hermes 1.0.3 and later check the params of their canonical methods: a key
+the method does not take fails the call with `4001` and `data: {reason:
+"invalid_params", fields: [...]}` (the same code as "session not found";
+`data.reason` tells them apart). `session.create` and `session.resume` then
+go once more without the named keys (never `session_id` or `profile`), so
+the keys older gateways need (`cols`, `parent_session_id`) stay.
+
 | Purpose | Call |
 |---|---|
 | bots | `profiles.list {include_sessions: true}`; avatar `profiles.get_asset {name, asset: "avatar"}` |
@@ -196,9 +203,9 @@ message `{enc}`, high priority.
 | bot chat | `session.list {profile, title: "Bot Chat", limit: 5, include_hidden: true}` → resume; none: `session.create {profile, title, hidden: true, follow_profile_config: true, cols, source: "gui"}` + `session.title` |
 | open | `session.resume {session_id: <stored>, profile, cols: 96, source: "gui", defer_history: true, omit_messages: true}`, then `session.history {session_id: <runtime>}`, polled while a hydrating (`hydrating: true`) session reads empty (history drops some stored rows, so it can stay below `message_count`). The resume answer carries `inflight`, `queued`, `open_requests`, `info.usage` |
 | send | stage `image.attach_bytes {session_id, filename, content_base64}` (25 MB) or `file.attach {session_id, name, path, data_url}` (50 MB) → refs; then `prompt.submit {session_id, profile, text}`. At most 10 files, 64 MB per turn, checked before encoding. Never resent blindly |
-| stop | `session.interrupt` → `message.complete {status: "interrupted"}` |
+| stop | `session.interrupt {session_id, execution_generation}` → `message.complete {status: "interrupted"}`. `execution_generation` is the newest turn number the gateway gave (any event payload or the create/resume answer); left out when none came (older gateways) |
 | background work | `process.list {session_id}` → `{processes: [{status: running\|exited, notify_on_complete?, watch_patterns?}]}`; `subagent.list {session_id}` → `{subagents, delegations}` (live children; `delegations` are failed ones). Both only for the session's own socket |
-| new conversation | `session.create {..., parent_session_id: <old stored>}`, `session.archive {session_id, profile}` on the old one, `session.title` on the new. On failure the new one is archived and the old restored (`archived: false`) |
+| new conversation | `session.create {..., parent_session_id: <old stored>}` (a strict gateway refuses the key; then the title fallback of "earlier conversations" finds the old one), `session.archive {session_id, profile}` on the old one, `session.title` on the new. On failure the new one is archived and the old restored (`archived: false`) |
 | earlier conversations | REST `GET /api/sessions/{id}?profile=` → `parent_session_id` (a parent with `end_reason: compression` is the same conversation); rows `GET /api/sessions/{id}/messages?profile&limit=500&order=latest&inline_images=false`. At a root with no parent: the newest row of `GET /api/sessions?profile&sources=gui,mobile&archived=include&limit=100&offset` titled `Bot Chat (…` that started before it (a Bot Chat the gateway moved aside; a compacted one is listed as its tip) |
 | compact | `session.compress {session_id}` (up to 3 min) → `{status, before_*, after_*, summary}` or `{lock_held: true}` |
 | context | `session.context_breakdown {session_id}` → categories, `context_max`, `context_used`, `context_source`, `context_files` (estimates; `context_max: 0` = no live agent). A `usage` map carries `context_*` only once the agent has made a call in this gateway process (not after a resume or restart); until then the header ring shows the breakdown's estimate, else an empty, still ring |

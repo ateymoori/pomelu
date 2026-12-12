@@ -68,6 +68,59 @@ void main() {
     expect(sent('session.create'), containsPair('follow_profile_config', true));
   });
 
+  test('a strict gateway: create goes again without the refused keys; '
+      'Stop names the newest turn', () async {
+    gateway.rpc['session.create'] = (p) => p.containsKey('cols')
+        ? const RpcError(
+            4001,
+            'invalid_params',
+            data: {
+              'reason': 'invalid_params',
+              'fields': ['cols', 'parent_session_id'],
+            },
+          )
+        : const RpcResult({'session_id': 'rt-1', 'execution_generation': 3});
+
+    await api.createSession(profile: 'nova', parentSessionId: 'p1');
+    expect(sent('session.create'), {'profile': 'nova', 'source': 'gui'});
+
+    await api.interrupt('rt-1');
+    expect(sent('session.interrupt'), {
+      'session_id': 'rt-1',
+      'execution_generation': 3,
+    });
+    gateway.sendEvent(
+      'message.start',
+      sessionId: 'rt-1',
+      payload: {'execution_generation': 4},
+    );
+    await client.events.firstWhere((e) => e.type == 'message.start');
+    await api.interrupt('rt-1');
+    expect(sent('session.interrupt'), containsPair('execution_generation', 4));
+  });
+
+  test('a refusal that names the session or no keys is not retried', () async {
+    gateway.rpc['session.create'] = (_) => const RpcError(
+      4001,
+      'invalid_params',
+      data: {
+        'reason': 'invalid_params',
+        'fields': ['profile'],
+      },
+    );
+    expect(
+      await caught(api.createSession(profile: 'nova')),
+      isA<ServerFailure>(),
+    );
+    gateway.rpc['session.create'] = (_) =>
+        const RpcError(4001, 'session not found');
+    expect(
+      await caught(api.createSession(profile: 'nova')),
+      isA<ServerFailure>(),
+    );
+    expect(gateway.methods.where((m) => m == 'session.create'), hasLength(2));
+  });
+
   test(
     'resumeSession defers the history; an answer without an id fails',
     () async {
