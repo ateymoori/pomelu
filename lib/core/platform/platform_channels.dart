@@ -28,7 +28,7 @@ abstract final class PlatformChannels {
   /// Push (`PushBridge`): `register {newKey}`, `launchBot`.
   static const String push = '${AppConfig.appId}/push';
 
-  /// Push: `{type: token}` and `{type: tap, bot}`.
+  /// Push: `{type: token}`, `{type: tap, bot}` and `{type: shown, bot}`.
   static const String pushEvents = '${AppConfig.appId}/push/events';
 
   /// Voice call (Android): `microphone` (asks; `granted`, `denied`,

@@ -16,7 +16,7 @@ widget: every value comes from `HermesTokens` (`lib/core/theme/tokens.dart`, a
 | Composer (floating pill) | Tool rows, code blocks, link and media cards |
 | Request card, slash palette, find bar, chat error banner | List rows, settings sections (`AppSurface`) |
 | Bottom sheets (`AppSheet`): inset from the screen edges, every corner `radii.sheet` (32); a tall sheet sits on the edges, opaque | Sidebar: drawer on `surfaceElevated`, pane on `backdropMid` |
-| Icon buttons off glass (a glass disc: the sidebar's, the map's) | Menus and dialogs (Material, `surfaceElevated`), snack bar |
+| Icon buttons off glass (a glass disc: the sidebar's, the map's); pull-down menus (`showAppMenu`) | Dialogs (Material, `surfaceElevated`), snack bar |
 | Location bars over the map | Page background `colors.backdropMid` (white / black) |
 
 Rules:
@@ -24,9 +24,9 @@ Rules:
 - Never glass on content, never glass inside glass. A control on any glass
   pane, a bar included, draws no glass of its own: `AppIconButton` checks
   `AppGlass.isOn(context)` and shows a bare glyph (in the composer, the chat
-  header; `AppCloseButton` is always bare, on its page bar). A filled
+  header). `AppCloseButton` is a glass disc at the start of a page bar. A filled
   (accent) button is never glass.
-- Content scrolls under glass bars and pads by the bar's measured height;
+- Content scrolls under the bars and pads by the bar's measured height;
   never hide it behind one.
 - No gradients or decorative shadows outside `GlassSpec`.
 - With Increase Contrast (`MediaQuery.highContrast`) or iOS Reduce
@@ -151,7 +151,7 @@ JetBrains Mono for code on both; the font licenses show on the license page.
 | `AppSurface` | Solid content card: fill, optional hairline (`borderColor`), `radii.md`, no shadow |
 | `AppIconButton` | Round 48 dp action; `icon` or `child`; tooltip is the label; glass disc unless `filled` or on glass; `busy` shows the spinner. `.plain`: a bare glyph (optional `color`) for actions inside content |
 | `AppCloseButton` | Leading close of a full-screen page |
-| `readingAppBar` | Glass bar of a full-screen page, title (and an optional `action`, such as Save) in the reading column; page sets `extendBodyBehindAppBar` |
+| `readingAppBar` | Slab-free bar of a full-screen page, title (and an optional `action`, such as Save) in the reading column; page sets `extendBodyBehindAppBar` |
 | `ReadingColumn` | The one column: gutters, then at most `readingWidth`, centred |
 | `AppSheet` | Bottom sheet with handle and title (`AppSheet.show`); `height`: `content`, `capped` (`sheetMaxFraction`), both glass; `tall` (`sheetTallFraction`), opaque on the grouped background for cards. A centred card at most `formSheetMaxHeight` tall where `AppSheet.isCentred` (two panes wide, `formSheetMinHeight` tall) |
 | `showConfirmDialog`, `confirmDiscard` | Confirm a destructive action; "Discard your changes?" |
@@ -181,7 +181,7 @@ bar (`selectedBar`) and a semibold name. Installed once above the navigator:
 
 - **Sidebar.** Logo, app name, `StatusDot` (tap to reconnect). One row per bot:
   avatar (busy ring), name, status or last preview, time. Tap opens the bot's
-  one chat. Footer: settings, refresh. Collapsed: `SidebarRail`, one avatar
+  one chat. Footer: settings, new bot (`+`), refresh. Collapsed: `SidebarRail`, one avatar
   per bot. A long press on the app icon lists the first four bots in
   the same order (`botShortcutsProvider`), on Android each with its
   round avatar (picture or letter, no backdrop); one opens its chat. The
@@ -244,7 +244,7 @@ bar (`selectedBar`) and a semibold name. Installed once above the navigator:
   keyboard Return sends and Shift- or Option-Return starts a new line;
   Command- or Control-Return sends too (Gboard types a plain Return as a
   new line, so on Android that is the one that sends).
-- **Settings.** Glass page bar, then gateway URL, sign-in, test, save and
+- **Settings.** Page bar, then gateway URL, sign-in, test, save and
   connect, theme mode, notifications (Notify me; Stay connected on Android
   only), about (versions, licenses, privacy policy, royan.se/pomelu/privacy by default).
 - **Screen.** A bot's desktop, full screen and always dark (as the
@@ -336,5 +336,6 @@ Android adaptive icon and iOS icon from `dart run flutter_launcher_icons`
 (the Pomelu mascot on a clear backdrop, `pomelu_icon.png`; Android
 foreground and monochrome layers on a transparent adaptive background; iOS
 light icon on white, since Apple rejects alpha, dark clear, tinted grey). The
-notification icon is `res/drawable/ic_stat_notify.xml`. Only `pomelu_logo.png`
-ships as an app asset.
+notification icon is `res/drawable/ic_stat_notify.xml`. App assets are only
+what loads at runtime: `pomelu_logo.png`, the character art, the Bot Screen
+page and the font licences (`pubspec.yaml`).

@@ -7,9 +7,10 @@ import os
 /// `PushBridge.kt`). `register {newKey}` asks Apple for this phone's token
 /// and answers `{platform: ios, token, key, sandbox}`, or nil when Apple
 /// refuses; `launchBot` answers the bot of the tap that opened the app,
-/// once; `clear {bot}` removes that bot's delivered rows. Events: `{type: token}` when Apple gives a new token, `{type: tap,
-/// bot}` for a tap while the app runs. The notification extension shows the
-/// push; this only routes the tap. Main thread only.
+/// once; `clear {bot}` removes that bot's delivered rows. Events:
+/// `{type: token}` when Apple gives a new token, `{type: tap, bot}` for a tap
+/// while the app runs. The notification extension shows the push; this only
+/// routes the tap. Main thread only.
 final class PushBridge: NSObject, FlutterPlugin, FlutterStreamHandler {
   static let shared = PushBridge()
 

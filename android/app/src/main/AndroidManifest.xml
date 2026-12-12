@@ -125,7 +125,7 @@
         <meta-data
             android:name="flutterEmbedding"
             android:value="2" />
-            <!-- Bot messages by push (FCM data messages); PushBridge.kt. -->
+        <!-- Bot messages by push (FCM data messages); PushBridge.kt. -->
         <service
             android:name=".PushService"
             android:exported="false">

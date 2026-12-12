@@ -296,8 +296,8 @@ set on every piece. Links open for `http`, `https`, `mailto` only.
 Media refs in text (`MEDIA:`, `@image:`, data URLs) resolve to
 `/api/files/download` or `/api/files/stream` with auth headers for the
 gateway's origin only. A file chip's size is a `Range: bytes=0-0` GET of
-the download (the total is in `Content-Range`). `MediaCache` downloads to `<name>.part` and renames
-when whole, joins duplicate fetches, downloads again when the gateway's file
+the download (the total is in `Content-Range`). `MediaCache` downloads to a temp file of its own beside `<name>` and
+renames it when whole, joins duplicate fetches, downloads again when the gateway's file
 has another size (out of reach, the copy stands), and prunes files older
 than 7 days at start. A video row loads its first frame and length once it has been on
 screen 400 ms (`AppConfig.videoPosterDelay`), so scrolling past opens no
