@@ -344,7 +344,7 @@ class _MediaVideoState extends ConsumerState<MediaVideo> {
                     Format.duration(duration),
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
                       color: colors.onScrim,
-                      fontFeatures: const [FontFeature.tabularFigures()],
+                      fontFeatures: context.textScale.tabularFigures,
                     ),
                   ),
                 ),

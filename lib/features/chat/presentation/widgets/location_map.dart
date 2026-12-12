@@ -3,11 +3,11 @@ import 'dart:async';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:flutter_map_location_marker/flutter_map_location_marker.dart';
 import 'package:material_ui/material_ui.dart';
-import 'package:url_launcher/url_launcher.dart';
 
 import '../../../../core/config/app_config.dart';
 import '../../../../core/theme/tokens.dart';
 import '../../data/location.dart';
+import 'markdown_links.dart';
 
 /// The picker's map: OpenStreetMap tiles, darkened in the dark theme, the
 /// phone's dot from [positions], and the tiles' attribution.
@@ -70,12 +70,8 @@ class LocationMap extends StatelessWidget {
           alignment: Alignment.bottomLeft,
           backgroundColor: surfaces.surfaceElevated,
           expandedBuilder: (context) => TextButton(
-            onPressed: () => unawaited(
-              launchUrl(
-                Uri.parse(AppConfig.mapAttributionUrl),
-                mode: LaunchMode.externalApplication,
-              ),
-            ),
+            onPressed: () =>
+                MarkdownLinks.open(context, AppConfig.mapAttributionUrl),
             child: const Text(AppConfig.mapAttribution),
           ),
         ),

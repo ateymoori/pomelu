@@ -209,7 +209,7 @@ class _MediaAudioState extends ConsumerState<MediaAudio> {
     final clock = text.labelSmall?.copyWith(
       color: colors.textSecondary,
       // Digits of one width: the clock does not shake as it counts.
-      fontFeatures: const [FontFeature.tabularFigures()],
+      fontFeatures: context.textScale.tabularFigures,
     );
     final left = _duration - _position;
 
@@ -288,7 +288,7 @@ class _MediaAudioState extends ConsumerState<MediaAudio> {
                   child: Text(
                     Format.speed(l10n, _speed),
                     style: text.labelMedium?.copyWith(
-                      fontFeatures: const [FontFeature.tabularFigures()],
+                      fontFeatures: context.textScale.tabularFigures,
                     ),
                   ),
                 ),

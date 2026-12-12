@@ -311,7 +311,7 @@ class _VideoViewState extends State<VideoView> {
     final l10n = context.l10n;
     final clock = Theme.of(context).textTheme.labelMedium?.copyWith(
       // Digits of one width: the clock does not shake as it counts.
-      fontFeatures: const [FontFeature.tabularFigures()],
+      fontFeatures: context.textScale.tabularFigures,
     );
     final buffered = value.buffered.isEmpty
         ? null
