@@ -74,6 +74,9 @@ class _CallPageState extends ConsumerState<CallPage> {
       }
       if (ModalRoute.of(context)?.isCurrent ?? false) leavePage(context);
     });
+    // From a timer, with nothing moving on the page (reduced motion), no
+    // frame would come to run it.
+    WidgetsBinding.instance.ensureVisualUpdate();
   }
 
   /// Audio levels are read only while the orb can use them: a live line,

@@ -146,6 +146,9 @@ class FakeLink implements RealtimeLink {
 class FakeCallPlatform implements CallPlatform {
   MicAccess mic = MicAccess.granted;
   int micAsks = 0;
+
+  /// Holds the microphone answer, as the system's dialog does.
+  Completer<void>? asking;
   int started = 0;
   int ended = 0;
   final _signals = StreamController<CallSignal>.broadcast();
@@ -175,6 +178,7 @@ class FakeCallPlatform implements CallPlatform {
   @override
   Future<MicAccess> requestMicrophone() async {
     micAsks++;
+    await asking?.future;
     return mic;
   }
 
