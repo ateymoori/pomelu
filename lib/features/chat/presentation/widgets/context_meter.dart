@@ -113,7 +113,7 @@ class ContextMeterAction extends ConsumerWidget {
                     maxLines: 1,
                     textScaler: TextScaler.noScaling,
                     style: Theme.of(context).textTheme.labelMedium?.copyWith(
-                      fontWeight: FontWeight.w600,
+                      fontWeight: context.textScale.emphasis,
                       fontFeatures: context.textScale.tabularFigures,
                       color: switch (fraction) {
                         final v when v >= AppConfig.contextDangerAt =>

@@ -87,6 +87,11 @@ class TextScale {
 
   /// Taller leading for long replies.
   final double bodyLineHeight = 1.55;
+
+  /// Weights for a word that stands out (a live step, a percent) and for a
+  /// tiny label that must stay legible.
+  final FontWeight emphasis = FontWeight.w600;
+  final FontWeight strong = FontWeight.w700;
   final String uiFamily = 'Inter';
   final String monoFamily = 'JetBrainsMono';
 

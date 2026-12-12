@@ -141,7 +141,7 @@ class _Step extends StatelessWidget {
                   style: theme.bodySmall?.copyWith(
                     color: closed ? colors.textTertiary : colors.textPrimary,
                     fontWeight: item.status == TodoStatus.inProgress
-                        ? FontWeight.w600
+                        ? context.textScale.emphasis
                         : null,
                     decoration: closed ? TextDecoration.lineThrough : null,
                   ),

@@ -81,8 +81,10 @@ class FileBadge extends StatelessWidget {
               ext.toUpperCase(),
               maxLines: 1,
               textScaler: TextScaler.noScaling,
-              style: Theme.of(context).textTheme.labelSmall
-                  ?.copyWith(color: files.label, fontWeight: FontWeight.w700),
+              style: Theme.of(context).textTheme.labelSmall?.copyWith(
+                color: files.label,
+                fontWeight: context.textScale.strong,
+              ),
             ),
           );
 

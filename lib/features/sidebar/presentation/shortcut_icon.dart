@@ -53,7 +53,7 @@ Future<Uint8List?> shortcutIcon({
           style: TextStyle(
             color: HermesColors.light().onAccent,
             fontSize: circle.height / 2,
-            fontWeight: FontWeight.w600,
+            fontWeight: const TextScale().emphasis,
             height: 1,
           ),
         ),
