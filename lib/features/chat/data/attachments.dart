@@ -119,13 +119,20 @@ abstract final class Attachments {
   /// folder. A file anywhere else is the user's and is never touched.
   static Future<void> discardCopies(Iterable<LocalAttachment> files) async {
     if (files.isEmpty) return;
+    final String root;
     try {
-      final root = '${(await getTemporaryDirectory()).path}/';
-      for (final a in files) {
-        if (a.path.startsWith(root)) await File(a.path).delete();
-      }
+      root = '${(await getTemporaryDirectory()).path}/';
     } on Object catch (e) {
       log.d('copies not deleted: $e');
+      return;
+    }
+    // One at a time: a copy already gone must not keep the rest.
+    for (final a in files.where((a) => a.path.startsWith(root))) {
+      try {
+        await File(a.path).delete();
+      } on Object catch (e) {
+        log.d('copy not deleted: $e');
+      }
     }
   }
 

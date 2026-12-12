@@ -76,6 +76,7 @@ class ComposerDraftController extends _$ComposerDraftController {
       transcribing: state.transcribing,
     );
     _saveSoon();
+    unawaited(Attachments.discardCopies([a]));
   }
 
   /// Empties the draft at once: what it held went out.
