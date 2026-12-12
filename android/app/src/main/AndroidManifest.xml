@@ -11,6 +11,13 @@
     <!-- "Stay connected" (on by default, one switch in Settings): specialUse, subtype on the service. -->
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE"/>
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_SPECIAL_USE"/>
+    <!-- Voice call (Hermes Talk, CallService): the microphone with the screen
+         off; WebRTC's audio mode and routing (earpiece, speaker, headsets);
+         Bluetooth headsets (asked with the microphone on Android 12+). -->
+    <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MICROPHONE"/>
+    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS"/>
+    <uses-permission android:name="android.permission.BLUETOOTH" android:maxSdkVersion="30"/>
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT"/>
     <!-- Optional: a device without them still gets the app. -->
     <uses-feature android:name="android.hardware.microphone" android:required="false"/>
     <uses-feature android:name="android.hardware.location" android:required="false"/>
@@ -103,6 +110,10 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Keeps the user's live connection to their self-hosted AI agent gateway, so replies and agent questions arrive while the app is in the background. The user turns it on in Settings."/>
         </service>
+        <service
+            android:name=".CallService"
+            android:exported="false"
+            android:foregroundServiceType="microphone"/>
         <!-- geolocator binds this service for its position stream but never
              as a foreground service: its `location` type is stripped, so Play
              needs no location FGS declaration. -->

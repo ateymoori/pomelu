@@ -1,5 +1,6 @@
 package se.royan.pomelu
 
+import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -30,6 +31,9 @@ class MainActivity : FlutterActivity() {
 
     /** Dart's `initial` call, parked while the first share still copies. */
     private var initialWaiter: MethodChannel.Result? = null
+
+    /** Dart's `microphone` call, parked while the system asks. */
+    private var micWaiter: MethodChannel.Result? = null
 
     /** This app's own providers: a share may not open a stream through one. */
     private val ownAuthorities: Set<String> by lazy {
@@ -98,14 +102,20 @@ class MainActivity : FlutterActivity() {
         MethodChannel(messenger, PUSH_CHANNEL)
             .setMethodCallHandler(PushBridge.handler(applicationContext))
         EventChannel(messenger, PUSH_EVENTS).setStreamHandler(PushBridge.events)
+        val callService = CallService.handler(applicationContext)
+        MethodChannel(messenger, CALL_CHANNEL).setMethodCallHandler { call, result ->
+            if (call.method == "microphone") askMicrophone(result) else callService.onMethodCall(call, result)
+        }
+        EventChannel(messenger, CALL_EVENTS).setStreamHandler(CallService.events)
         current = WeakReference(this)
         io.execute { SharedFiles.cleanUp(cacheDir) }
         handleShare(intent)
     }
 
-    /** The socket goes with the engine: a "connected" row would be a lie. */
+    /** The socket and the call go with the engine: their rows would be a lie. */
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
         ConnectionService.stop(applicationContext)
+        CallService.stop(applicationContext)
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
@@ -122,6 +132,53 @@ class MainActivity : FlutterActivity() {
     override fun onDestroy() {
         if (current?.get() === this) current = null
         super.onDestroy()
+    }
+
+    /**
+     * The microphone for a voice call: `granted`, `denied`, or `blocked` (the
+     * system no longer asks; only its settings can give it back). Bluetooth
+     * headsets (Android 12+) are asked once, with it; a refusal only keeps
+     * the call off Bluetooth.
+     */
+    private fun askMicrophone(result: MethodChannel.Result) {
+        val wanted = mutableListOf<String>()
+        if (!granted(Manifest.permission.RECORD_AUDIO)) wanted.add(Manifest.permission.RECORD_AUDIO)
+        val prefs = getSharedPreferences(CALL_PREFS, MODE_PRIVATE)
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S &&
+            !granted(Manifest.permission.BLUETOOTH_CONNECT) &&
+            !prefs.getBoolean(BLUETOOTH_ASKED, false)
+        ) {
+            wanted.add(Manifest.permission.BLUETOOTH_CONNECT)
+            prefs.edit().putBoolean(BLUETOOTH_ASKED, true).apply()
+        }
+        if (wanted.isEmpty()) {
+            result.success("granted")
+            return
+        }
+        // One ask at a time: an older one still waiting is answered as it stands.
+        micWaiter?.success(micAnswer())
+        micWaiter = result
+        requestPermissions(wanted.toTypedArray(), MIC_REQUEST)
+    }
+
+    private fun granted(permission: String) =
+        checkSelfPermission(permission) == PackageManager.PERMISSION_GRANTED
+
+    private fun micAnswer(): String = when {
+        granted(Manifest.permission.RECORD_AUDIO) -> "granted"
+        shouldShowRequestPermissionRationale(Manifest.permission.RECORD_AUDIO) -> "denied"
+        else -> "blocked"
+    }
+
+    override fun onRequestPermissionsResult(
+        requestCode: Int,
+        permissions: Array<String>,
+        grantResults: IntArray,
+    ) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if (requestCode != MIC_REQUEST) return
+        micWaiter?.success(micAnswer())
+        micWaiter = null
     }
 
     /** A share is never a Flutter route. */
@@ -282,5 +339,12 @@ class MainActivity : FlutterActivity() {
         private const val SHORTCUTS_CHANNEL = "$PREFIX/shortcuts"
         private const val PUSH_CHANNEL = "$PREFIX/push"
         private const val PUSH_EVENTS = "$PREFIX/push/events"
+        private const val CALL_CHANNEL = "$PREFIX/call"
+        private const val CALL_EVENTS = "$PREFIX/call/events"
+        private const val CALL_PREFS = "call"
+        private const val BLUETOOTH_ASKED = "bluetoothAsked"
+
+        /** Not a plugin's: flutter_webrtc and the others use their own codes. */
+        private const val MIC_REQUEST = 7301
     }
 }

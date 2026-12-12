@@ -9,6 +9,11 @@
     <string name="connection_default_title">Stay connected</string>
     <string name="connection_default_body">Connected to your gateway</string>
 
+    <!-- Voice call row (CallService); Dart passes the title and button words. -->
+    <string name="call_channel_name">Voice call</string>
+    <string name="call_default_title">Voice call with Hermes</string>
+    <string name="call_hang_up">End call</string>
+
     <!-- Fallback: Dart makes the channel with its own words; a push can come first. -->
     <string name="messages_channel_name">Messages</string>
 </resources>
