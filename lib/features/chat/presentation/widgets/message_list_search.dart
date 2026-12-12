@@ -82,7 +82,9 @@ mixin _Search on State<MessageList>, _RowCache {
     if (hit == null) return;
     var key = hit.messageId;
     final m = _visible.where((m) => m.id == hit.messageId).firstOrNull;
-    final pieces = m == null ? const <MarkdownChunk>[] : _chunksOf(m);
+    final pieces = m == null
+        ? const <MarkdownChunk>[]
+        : _cutOf(m)?.chunks ?? const <MarkdownChunk>[];
     var left = hit.ordinal;
     for (final (i, piece) in pieces.indexed) {
       final n = countMatches(piece.text, _query.text.trim());

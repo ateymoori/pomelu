@@ -10,7 +10,11 @@ mixin _RowCache on State<MessageList> {
   final Map<String, GlobalKey> _anchors = {};
 
   /// The cut of each long reply, so a settled one is cut once.
-  final Map<String, ({String text, List<MarkdownChunk> chunks})> _cuts = {};
+  final Map<
+    String,
+    ({String text, List<MarkdownChunk> chunks, TextDirection direction})
+  >
+  _cuts = {};
 
   ChatState? _derivedFor;
   List<ChatMessage> _visible = const [];
@@ -34,30 +38,37 @@ mixin _RowCache on State<MessageList> {
     _index = null;
     final live = {for (final m in _visible) m.id};
     _cuts.removeWhere((id, _) => !live.contains(id));
-    if (_rows.length > _items.length) {
-      final keys = {for (final i in _items) i.key};
-      _rows.removeWhere((k, _) => !keys.contains(k));
-      _anchors.removeWhere((k, _) => !keys.contains(k));
-    }
+    final keys = {for (final i in _items) i.key};
+    _rows.removeWhere((k, _) => !keys.contains(k));
+    _anchors.removeWhere((k, _) => !keys.contains(k));
   }
 
-  List<MarkdownChunk> _chunksOf(ChatMessage m) {
+  /// The pieces of a long reply and its one direction, worked out once per
+  /// text: a streamed token changes only the reply it lands in.
+  ({List<MarkdownChunk> chunks, TextDirection direction})? _cutOf(
+    ChatMessage m,
+  ) {
     if (!m.isAssistant || m.text.length <= AppConfig.replyChunkChars) {
-      return const [];
+      return null;
     }
     final hit = _cuts[m.id];
-    if (hit != null && hit.text == m.text) return hit.chunks;
+    if (hit != null && hit.text == m.text) {
+      return (chunks: hit.chunks, direction: hit.direction);
+    }
     final cut = MarkdownChunks.split(m.text, target: AppConfig.replyChunkChars);
     // One piece means no safe cut: the message stays one row.
     final chunks = cut.length > 1 ? cut : const <MarkdownChunk>[];
-    _cuts[m.id] = (text: m.text, chunks: chunks);
-    return chunks;
+    final direction = chunks.isEmpty
+        ? TextDirection.ltr
+        : markdownDirection(m.text);
+    _cuts[m.id] = (text: m.text, chunks: chunks, direction: direction);
+    return (chunks: chunks, direction: direction);
   }
 
   List<TranscriptItem> _itemsOf(ChatMessage m) {
-    final chunks = _chunksOf(m);
-    if (chunks.isEmpty) return [TranscriptItem(m)];
-    final direction = markdownDirection(m.text);
+    final cut = _cutOf(m);
+    if (cut == null || cut.chunks.isEmpty) return [TranscriptItem(m)];
+    final (:chunks, :direction) = cut;
     return [
       for (final (i, c) in chunks.indexed)
         TranscriptItem(
