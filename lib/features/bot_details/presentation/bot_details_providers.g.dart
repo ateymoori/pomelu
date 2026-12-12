@@ -458,28 +458,34 @@ abstract class _$BotCronJobs extends $AsyncNotifier<List<BotCronJob>> {
   }
 }
 
-/// Pause, resume, run now and delete of job [jobId]. Kept alive: a run takes
-/// minutes and the tab can close and open meanwhile, and the job stays busy,
-/// so no second run starts. The list changes only from the gateway's answer.
+/// Pause, resume, run now and delete of job [jobId]. Kept alive while an
+/// action runs: a run takes minutes and the tab can close and open
+/// meanwhile, and the job stays busy, so no second run starts. A failure
+/// lasts while the tab shows it. The list changes only from the gateway's
+/// answer.
 
 @ProviderFor(CronJobActions)
 final cronJobActionsProvider = CronJobActionsFamily._();
 
-/// Pause, resume, run now and delete of job [jobId]. Kept alive: a run takes
-/// minutes and the tab can close and open meanwhile, and the job stays busy,
-/// so no second run starts. The list changes only from the gateway's answer.
+/// Pause, resume, run now and delete of job [jobId]. Kept alive while an
+/// action runs: a run takes minutes and the tab can close and open
+/// meanwhile, and the job stays busy, so no second run starts. A failure
+/// lasts while the tab shows it. The list changes only from the gateway's
+/// answer.
 final class CronJobActionsProvider
     extends $NotifierProvider<CronJobActions, CronJobActivity> {
-  /// Pause, resume, run now and delete of job [jobId]. Kept alive: a run takes
-  /// minutes and the tab can close and open meanwhile, and the job stays busy,
-  /// so no second run starts. The list changes only from the gateway's answer.
+  /// Pause, resume, run now and delete of job [jobId]. Kept alive while an
+  /// action runs: a run takes minutes and the tab can close and open
+  /// meanwhile, and the job stays busy, so no second run starts. A failure
+  /// lasts while the tab shows it. The list changes only from the gateway's
+  /// answer.
   CronJobActionsProvider._({
     required CronJobActionsFamily super.from,
     required (String, String) super.argument,
   }) : super(
          retry: null,
          name: r'cronJobActionsProvider',
-         isAutoDispose: false,
+         isAutoDispose: true,
          dependencies: null,
          $allTransitiveDependencies: null,
        );
@@ -517,11 +523,13 @@ final class CronJobActionsProvider
   }
 }
 
-String _$cronJobActionsHash() => r'76e0ab549dd2d83513082caca8bbff066825ee67';
+String _$cronJobActionsHash() => r'6660e3e5301c7cafe4d4ddab0b6acfb9837380ac';
 
-/// Pause, resume, run now and delete of job [jobId]. Kept alive: a run takes
-/// minutes and the tab can close and open meanwhile, and the job stays busy,
-/// so no second run starts. The list changes only from the gateway's answer.
+/// Pause, resume, run now and delete of job [jobId]. Kept alive while an
+/// action runs: a run takes minutes and the tab can close and open
+/// meanwhile, and the job stays busy, so no second run starts. A failure
+/// lasts while the tab shows it. The list changes only from the gateway's
+/// answer.
 
 final class CronJobActionsFamily extends $Family
     with
@@ -538,12 +546,14 @@ final class CronJobActionsFamily extends $Family
         name: r'cronJobActionsProvider',
         dependencies: null,
         $allTransitiveDependencies: null,
-        isAutoDispose: false,
+        isAutoDispose: true,
       );
 
-  /// Pause, resume, run now and delete of job [jobId]. Kept alive: a run takes
-  /// minutes and the tab can close and open meanwhile, and the job stays busy,
-  /// so no second run starts. The list changes only from the gateway's answer.
+  /// Pause, resume, run now and delete of job [jobId]. Kept alive while an
+  /// action runs: a run takes minutes and the tab can close and open
+  /// meanwhile, and the job stays busy, so no second run starts. A failure
+  /// lasts while the tab shows it. The list changes only from the gateway's
+  /// answer.
 
   CronJobActionsProvider call(String profile, String jobId) =>
       CronJobActionsProvider._(argument: (profile, jobId), from: this);
@@ -552,9 +562,11 @@ final class CronJobActionsFamily extends $Family
   String toString() => r'cronJobActionsProvider';
 }
 
-/// Pause, resume, run now and delete of job [jobId]. Kept alive: a run takes
-/// minutes and the tab can close and open meanwhile, and the job stays busy,
-/// so no second run starts. The list changes only from the gateway's answer.
+/// Pause, resume, run now and delete of job [jobId]. Kept alive while an
+/// action runs: a run takes minutes and the tab can close and open
+/// meanwhile, and the job stays busy, so no second run starts. A failure
+/// lasts while the tab shows it. The list changes only from the gateway's
+/// answer.
 
 abstract class _$CronJobActions extends $Notifier<CronJobActivity> {
   late final _$args = ref.$arg as (String, String);

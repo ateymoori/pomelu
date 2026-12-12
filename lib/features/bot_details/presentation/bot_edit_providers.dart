@@ -3,6 +3,7 @@ import 'dart:typed_data';
 
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 
+import '../../../core/utils/app_logger.dart';
 import '../../../hermes/api/hermes_api.dart';
 import '../../../hermes/hermes_failure.dart';
 import '../../../hermes/models/profile.dart';
@@ -61,12 +62,14 @@ class BotEdit extends _$BotEdit {
     state = const AsyncLoading();
     try {
       await act(_connected(ref));
-      await ref.read(profilesProvider.notifier).refresh();
       if (ref.mounted) state = const AsyncData(null);
       return true;
     } on HermesFailure catch (e, st) {
       if (ref.mounted) state = AsyncError(e, st);
       return false;
+    } finally {
+      // Also after a part failed (the name saved, not the picture).
+      if (ref.mounted) await ref.read(profilesProvider.notifier).refresh();
     }
   }
 }
@@ -91,7 +94,15 @@ class BotCreate extends _$BotCreate {
       };
       final id = profileIdFor(name, taken);
       await api.createProfile(id);
-      if (name != id) await api.setBotTitle(id, name);
+      // The bot exists now: a name that did not save leaves it under its id,
+      // which the edit page can still rename.
+      if (name != id) {
+        try {
+          await api.setBotTitle(id, name);
+        } on HermesFailure catch (e) {
+          log.w('new bot $id kept its id as name', error: e);
+        }
+      }
       await ref.read(profilesProvider.notifier).refresh();
       if (ref.mounted) state = const AsyncData(null);
       return id;

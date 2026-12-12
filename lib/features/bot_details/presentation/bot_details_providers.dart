@@ -93,10 +93,12 @@ class BotCronJobs extends _$BotCronJobs {
   }
 }
 
-/// Pause, resume, run now and delete of job [jobId]. Kept alive: a run takes
-/// minutes and the tab can close and open meanwhile, and the job stays busy,
-/// so no second run starts. The list changes only from the gateway's answer.
-@Riverpod(keepAlive: true)
+/// Pause, resume, run now and delete of job [jobId]. Kept alive while an
+/// action runs: a run takes minutes and the tab can close and open
+/// meanwhile, and the job stays busy, so no second run starts. A failure
+/// lasts while the tab shows it. The list changes only from the gateway's
+/// answer.
+@riverpod
 class CronJobActions extends _$CronJobActions {
   @override
   CronJobActivity build(String profile, String jobId) =>
@@ -127,11 +129,14 @@ class CronJobActions extends _$CronJobActions {
   ) async {
     if (!state.idle) return;
     state = CronJobActivity(doing: action);
+    final link = ref.keepAlive();
     try {
       await act(_connected(ref.read(hermesApiProvider)));
       if (ref.mounted) state = const CronJobActivity();
     } on HermesFailure catch (e) {
       if (ref.mounted) state = CronJobActivity(failure: e);
+    } finally {
+      link.close();
     }
   }
 

@@ -64,7 +64,7 @@ final class BotEditProvider
   }
 }
 
-String _$botEditHash() => r'944fe6dd6e6f13545673d6b2a6e2cc5ae7bc71be';
+String _$botEditHash() => r'eb9e9d731d0577a87200db93ed8ce67669a522b8';
 
 /// Renames bot [profile], changes its picture, or deletes it. Each answers
 /// true once the gateway has it; a failure stays in the state.
@@ -163,7 +163,7 @@ final class BotCreateProvider
   }
 }
 
-String _$botCreateHash() => r'3acdbb1bc84493b4e4754078ebf3015d55cb68b9';
+String _$botCreateHash() => r'40dbd978c457b0c2dea719a4543d9eb74c47fbe1';
 
 /// Creates a bot named [title]: a free profile id from it, and the title as
 /// its name when the two differ. The new id once the gateway has it, else
