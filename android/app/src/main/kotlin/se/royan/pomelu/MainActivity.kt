@@ -25,6 +25,9 @@ import java.util.concurrent.Executors
  * off the main thread). A share or a link is handled once: an intent Android replays
  * (from Recents after a process death, or from saved state) is stripped
  * before Flutter or a plugin reads it. State is touched on the main thread.
+ *
+ * Also asks for the microphone for the voice call, opens the call page from
+ * its notification, and tells [PushBridge] whether the app is on screen.
  */
 class MainActivity : FlutterActivity() {
     private var sink: EventChannel.EventSink? = null
@@ -122,14 +125,15 @@ class MainActivity : FlutterActivity() {
         super.cleanUpFlutterEngine(flutterEngine)
     }
 
-    override fun onResume() {
-        super.onResume()
+    /** Visible, as Dart counts it: a dialog or the share sheet on top still is. */
+    override fun onStart() {
+        super.onStart()
         PushBridge.foreground = true
     }
 
-    override fun onPause() {
+    override fun onStop() {
         PushBridge.foreground = false
-        super.onPause()
+        super.onStop()
     }
 
     override fun onDestroy() {

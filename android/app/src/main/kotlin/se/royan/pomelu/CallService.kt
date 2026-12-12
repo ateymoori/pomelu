@@ -13,6 +13,7 @@ import android.content.pm.PackageManager
 import android.content.pm.ServiceInfo
 import android.media.AudioManager
 import android.media.AudioRecordingConfiguration
+import android.media.MediaRecorder
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -171,16 +172,20 @@ class CallService : Service() {
         }
 
         /**
-         * Recordings this app cannot see the owner of are anonymized, so
-         * "any silenced recording" stands for ours: while a call runs, the
-         * app that holds the microphone is the one not silenced.
+         * The callback lists every app's recordings, those of others
+         * anonymized (their source kept). Only a silenced voice-call capture,
+         * as WebRTC records, stands for ours: another app's recorder that
+         * the call silenced must not warn.
          */
         private fun watchAudio(context: Context) {
             val audio = context.getSystemService(AudioManager::class.java) ?: return
             if (recordingWatch == null) {
                 val watch = object : AudioManager.AudioRecordingCallback() {
                     override fun onRecordingConfigChanged(configs: MutableList<AudioRecordingConfiguration>) {
-                        val now = configs.any { it.isClientSilenced }
+                        val now = configs.any {
+                            it.isClientSilenced &&
+                                it.clientAudioSource == MediaRecorder.AudioSource.VOICE_COMMUNICATION
+                        }
                         if (now != silenced) {
                             silenced = now
                             emit(mapOf("type" to "micSilenced", "silenced" to now))
