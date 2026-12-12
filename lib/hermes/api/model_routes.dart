@@ -32,7 +32,7 @@ mixin _ModelRoutes {
       throw ProtocolFailure('not a usable model or provider id: "$model"');
     }
     await _client.call(HermesMethods.slashExec, {
-      'session_id': runtimeId,
+      ..._client.sessionParams(runtimeId),
       'command': named ? 'model $model --provider $provider' : 'model $model',
     }, HermesTimeouts.slashExec);
   }
@@ -42,7 +42,7 @@ mixin _ModelRoutes {
     required String runtimeId,
     required String effort,
   }) => _client.call(HermesMethods.configSet, {
-    'session_id': runtimeId,
+    ..._client.sessionParams(runtimeId),
     'key': 'reasoning',
     'value': effort,
     'scope': 'session',

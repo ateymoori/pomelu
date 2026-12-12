@@ -22,7 +22,7 @@ mixin _MediaRoutes {
       );
     }
     final res = await _client.call(HermesMethods.imageAttachBytes, {
-      'session_id': runtimeId,
+      ..._client.sessionParams(runtimeId),
       'filename': filename,
       'content_base64': Base64Bytes(bytes),
     }, HermesTimeouts.upload);
@@ -39,7 +39,7 @@ mixin _MediaRoutes {
   }) async {
     _checkSize(bytes, HermesLimits.maxFileBytes, 'file');
     final res = await _client.call(HermesMethods.fileAttach, {
-      'session_id': runtimeId,
+      ..._client.sessionParams(runtimeId),
       'name': name,
       'path': name,
       'data_url': _dataUrl(mimeType, bytes),

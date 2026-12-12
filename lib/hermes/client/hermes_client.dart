@@ -99,6 +99,7 @@ class HermesClient {
   final _events = StreamController<GatewayEvent>.broadcast();
   final Map<String, int> _generations = {};
   final Map<String, String> _subscriptions = {};
+  final Map<String, String> _profiles = {};
   final _states = StreamController<HermesConnectionState>.broadcast();
   HermesConnectionState _state = const Disconnected();
   bool _disposed = false;
@@ -176,10 +177,24 @@ class HermesClient {
   /// `session.detach` needs it.
   String? subscriptionId(String runtimeId) => _subscriptions[runtimeId];
 
-  /// Keeps the turn number and subscription a create, resume or event of
-  /// [runtimeId] carries.
-  void noteSession(String runtimeId, Map<String, dynamic>? fields) {
-    if (runtimeId.isEmpty || fields == null) return;
+  /// `session_id` and the bot of [runtimeId] for a call on it. A canonical
+  /// gateway (Hermes 1.0.3+) serves each bot apart and sends a call without
+  /// `profile` to its own home bot.
+  Map<String, dynamic> sessionParams(String runtimeId) => {
+    'session_id': runtimeId,
+    'profile': ?_profiles[runtimeId],
+  };
+
+  /// Keeps the bot ([profile]), turn number and subscription a create,
+  /// resume or event of [runtimeId] carries.
+  void noteSession(
+    String runtimeId,
+    Map<String, dynamic>? fields, {
+    String? profile,
+  }) {
+    if (runtimeId.isEmpty) return;
+    if (profile != null && profile.isNotEmpty) _profiles[runtimeId] = profile;
+    if (fields == null) return;
     if (fields['execution_generation'] case final int generation) {
       _generations[runtimeId] = generation;
     }
@@ -192,6 +207,7 @@ class HermesClient {
   void forgetSession(String runtimeId) {
     _generations.remove(runtimeId);
     _subscriptions.remove(runtimeId);
+    _profiles.remove(runtimeId);
   }
 
   /// Looks for the new session token of an un-gated gateway (a restarted

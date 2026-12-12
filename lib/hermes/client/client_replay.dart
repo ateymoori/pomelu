@@ -141,7 +141,7 @@ class _Replay {
     final res = await _retryOnce(
       generation,
       () => _c.call(HermesMethods.sessionEventsSince, {
-        'session_id': id,
+        ..._c.sessionParams(id),
         'last_seen': seen ?? _seqProbe,
       }, HermesTimeouts.rpcReplay),
     );
@@ -211,7 +211,7 @@ class _Replay {
   /// does it with `session.resume`; the params are the same.
   Future<Map<String, dynamic>> _activate(String id) async {
     final params = {
-      'session_id': id,
+      ..._c.sessionParams(id),
       'cols': HermesLimits.terminalCols,
       'omit_messages': true,
     };

@@ -33,7 +33,7 @@ mixin _CanonicalSessions {
     Duration? timeout,
   }) async {
     final snapshot = await _client.call(HermesMethods.sessionResume, {
-      'session_id': runtimeId,
+      ..._client.sessionParams(runtimeId),
       if (!withMessages) 'omit_messages': true,
     }, HermesTimeouts.rpcStartup);
     _client.noteSession(runtimeId, snapshot);
@@ -45,7 +45,7 @@ mixin _CanonicalSessions {
     final body = payload(snapshot);
     if (body == null) return null;
     return _client.call(HermesMethods.sessionMutate, {
-      'session_id': runtimeId,
+      ..._client.sessionParams(runtimeId),
       'request_id': const Uuid().v4(),
       'expected_revision': revision,
       if (fenced) 'expected_generation': generation,

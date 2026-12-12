@@ -124,6 +124,7 @@ class HermesApi
       if (followProfileConfig) 'follow_profile_config': true,
       'parent_session_id': ?parentSessionId,
     }, HermesTimeouts.rpcStartup),
+    profile,
   );
 
   /// Brings the stored session back; with [deferHistory] the transcript is
@@ -141,19 +142,21 @@ class HermesApi
       'defer_history': deferHistory,
       'omit_messages': deferHistory,
     }, HermesTimeouts.rpcStartup),
+    profile,
   );
 
   /// Ends this app's hold on a live session; the stored chat stays and
   /// resumes later.
   Future<void> closeSession(String runtimeId) async {
+    final session = _client.sessionParams(runtimeId);
     final subscription = _client.subscriptionId(runtimeId);
     _client.forgetSession(runtimeId);
     await _orCanonical(
-      () => _client.call(HermesMethods.sessionClose, {'session_id': runtimeId}),
+      () => _client.call(HermesMethods.sessionClose, session),
       () async => subscription == null
           ? const <String, dynamic>{}
           : _client.call(HermesMethods.sessionDetach, {
-              'session_id': runtimeId,
+              ...session,
               'subscription_id': subscription,
             }),
     );
@@ -181,7 +184,7 @@ class HermesApi
   ) async {
     try {
       return await _client.call(method, {
-        'session_id': runtimeId,
+        ..._client.sessionParams(runtimeId),
       }, HermesTimeouts.rpcLiveness);
     } on ServerFailure catch (e) {
       // `subagent.list` also refuses a live session whose socket it does not
@@ -203,7 +206,7 @@ class HermesApi
   Future<int> undoLastTurn(String runtimeId) => _orCanonical(
     () async => const LooseInt().fromJson(
       (await _client.call(HermesMethods.sessionUndo, {
-        'session_id': runtimeId,
+        ..._client.sessionParams(runtimeId),
       }))['removed'],
     ),
     () async {
@@ -221,7 +224,7 @@ class HermesApi
   /// The transcript of a live session.
   Future<List<SessionMessage>> history(String runtimeId) async {
     final res = await _client.call(HermesMethods.sessionHistory, {
-      'session_id': runtimeId,
+      ..._client.sessionParams(runtimeId),
     }, HermesTimeouts.rpcStartup);
     return _rows(res['messages'], SessionMessage.fromJson, 'message');
   }
@@ -232,7 +235,7 @@ class HermesApi
     try {
       await _orCanonical(
         () => _client.call(HermesMethods.sessionTitle, {
-          'session_id': runtimeId,
+          ..._client.sessionParams(runtimeId),
           'title': title,
         }),
         () => _mutate(runtimeId, 'rename', (_) => {'title': title}),
@@ -328,7 +331,7 @@ class HermesApi
   Future<CompressResult> compress(String runtimeId) async => parseObject(
     await _orCanonical(
       () => _client.call(HermesMethods.sessionCompress, {
-        'session_id': runtimeId,
+        ..._client.sessionParams(runtimeId),
       }, HermesTimeouts.compress),
       () async =>
           await _mutate(
@@ -348,7 +351,7 @@ class HermesApi
   Future<ContextBreakdown> contextBreakdown(String runtimeId) async =>
       parseObject(
         await _client.call(HermesMethods.sessionContextBreakdown, {
-          'session_id': runtimeId,
+          ..._client.sessionParams(runtimeId),
         }, HermesTimeouts.rpcStartup),
         ContextBreakdown.fromJson,
         what: 'context breakdown',
@@ -366,7 +369,7 @@ class HermesApi
   }) async {
     try {
       final res = await _client.call(HermesMethods.promptSubmit, {
-        'session_id': runtimeId,
+        ..._client.sessionParams(runtimeId),
         'profile': profile,
         'text': text,
         if (interrupted) 'interrupted': true,
@@ -387,16 +390,16 @@ class HermesApi
   /// told the number of: the newest it reported.
   Future<void> interrupt(String runtimeId) =>
       _client.call(HermesMethods.sessionInterrupt, {
-        'session_id': runtimeId,
+        ..._client.sessionParams(runtimeId),
         'execution_generation': ?_client.executionGeneration(runtimeId),
       });
 
-  SessionResume _resumed(Map<String, dynamic> res) {
+  SessionResume _resumed(Map<String, dynamic> res, String profile) {
     final resume = parseObject(res, SessionResume.fromJson, what: 'session');
     if (resume.sessionId.isEmpty) {
       throw const ProtocolFailure('the gateway answered without a session id');
     }
-    _client.noteSession(resume.sessionId, res);
+    _client.noteSession(resume.sessionId, res, profile: profile);
     return resume;
   }
 

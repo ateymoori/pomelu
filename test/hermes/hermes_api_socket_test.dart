@@ -69,7 +69,7 @@ void main() {
   });
 
   test('a strict gateway: create goes again without the refused keys; '
-      'Stop names the newest turn', () async {
+      'calls name the bot, Stop the newest turn', () async {
     gateway.rpc['session.create'] = (p) => p.containsKey('cols')
         ? const RpcError(
             4001,
@@ -84,11 +84,15 @@ void main() {
     await api.createSession(profile: 'nova', parentSessionId: 'p1');
     expect(sent('session.create'), {'profile': 'nova', 'source': 'gui'});
 
+    // Each bot is served apart: a call on its session names it.
     await api.interrupt('rt-1');
     expect(sent('session.interrupt'), {
       'session_id': 'rt-1',
+      'profile': 'nova',
       'execution_generation': 3,
     });
+    await api.history('rt-1');
+    expect(sent('session.history'), {'session_id': 'rt-1', 'profile': 'nova'});
     gateway.sendEvent(
       'message.start',
       sessionId: 'rt-1',

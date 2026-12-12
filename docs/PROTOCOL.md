@@ -206,6 +206,11 @@ session verbs (`-32601`). The app tries the old verb first, then:
 | `session.close` | `session.detach {session_id, subscription_id}` (none known: nothing) |
 | `session.activate` (rebind) | `session.resume` with the same params |
 
+Such a gateway also serves each bot apart: a call without `profile` goes
+to its own home bot, so another bot's session answers `not_found`. Every
+call on a session therefore names its bot (`profile`, kept per runtime id
+from the create or resume); older gateways ignore it.
+
 The fences (`revision`, `execution_generation`) come from a fresh
 `session.resume {session_id, omit_messages: true}` right before each
 mutate, as Hermes's own clients read them; `subscription_id` from the

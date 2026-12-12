@@ -115,6 +115,7 @@ void main() {
     final png = Uint8List.fromList([137, 80, 78, 71, 13, 10, 26, 10, 0, 0]);
     final messenger =
         TestDefaultBinaryMessengerBinding.instance.defaultBinaryMessenger;
+    Finder pasted() => find.bySemanticsLabel(RegExp(r'^pasted-.*\.png$'));
 
     setUp(() {
       final temp = Directory.systemTemp.createTempSync('paste_test');
@@ -142,8 +143,8 @@ void main() {
       await tester.longPress(find.byType(TextField));
       await tester.pumpAndSettle();
       await tester.tap(find.text('Paste'));
-      await settleFiles(tester);
-      expect(find.bySemanticsLabel(RegExp(r'^pasted-.*\.png$')), findsOne);
+      await settleFiles(tester, pasted());
+      expect(pasted(), findsOne);
     });
 
     testWidgets('Ctrl+V takes the clipboard picture too', (tester) async {
@@ -153,8 +154,8 @@ void main() {
       await tester.sendKeyDownEvent(LogicalKeyboardKey.controlLeft);
       await tester.sendKeyEvent(LogicalKeyboardKey.keyV);
       await tester.sendKeyUpEvent(LogicalKeyboardKey.controlLeft);
-      await settleFiles(tester);
-      expect(find.bySemanticsLabel(RegExp(r'^pasted-.*\.png$')), findsOne);
+      await settleFiles(tester, pasted());
+      expect(pasted(), findsOne);
     });
 
     testWidgets('a picture from the keyboard joins the message; bytes that '
@@ -170,8 +171,8 @@ void main() {
             ),
           );
       insert(png);
-      await settleFiles(tester);
-      expect(find.bySemanticsLabel(RegExp(r'^pasted-.*\.png$')), findsOne);
+      await settleFiles(tester, pasted());
+      expect(pasted(), findsOne);
       insert(Uint8List(0));
       await tester.pumpAndSettle();
       expect(find.text('Nothing to paste.'), findsOneWidget);
@@ -179,9 +180,10 @@ void main() {
   });
 }
 
-/// Lets real file work started in the test's fake time finish, step by step.
-Future<void> settleFiles(WidgetTester tester) async {
-  for (var i = 0; i < 5; i++) {
+/// Lets real file work started in the test's fake time run until [shown]
+/// appears (or a few seconds pass).
+Future<void> settleFiles(WidgetTester tester, Finder shown) async {
+  for (var i = 0; i < 100 && shown.evaluate().isEmpty; i++) {
     await tester.runAsync(
       () => Future<void>.delayed(const Duration(milliseconds: 20)),
     );
