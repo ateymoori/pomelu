@@ -228,7 +228,8 @@ bar (`selectedBar`) and a semibold name. Installed once above the navigator:
   default app; its ⋯ (or a long
   press) offers Open, Save to Files (a folder the user picks) and Share.
   When no app takes it (an APK), that sheet comes up instead. Long-press
-  (or right-click, the menu then at the pointer) a message for copy, quote, share, hide on this phone, delete from here; a
+  (or right-click, the menu then at the pointer) a message for copy, quote, share, hide on this phone, delete from here. A
+  tap on inline code (a path, a command) copies it ("Copied"); a
   finished reply of the agent also offers Read aloud (the bot's own voice
   from the gateway; one at a time, a voice note stops it; Stop reading in
   the same menu and the snack bar) and Report (a reason, then the mail

@@ -183,6 +183,26 @@ void main() {
     expect(copied, 'void main() {}');
   });
 
+  testWidgets('a tap on inline code copies it', (tester) async {
+    String? copied;
+    tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+      SystemChannels.platform,
+      (call) async {
+        if (call.method == 'Clipboard.setData') {
+          copied = (call.arguments as Map)['text'] as String?;
+        }
+        return null;
+      },
+    );
+    await pumpApp(tester, const MarkdownBody('`~/Projects/Specify-AI`'));
+    await tester.tap(
+      find.textContaining('Specify-AI', findRichText: true).first,
+    );
+    await tester.pump();
+    expect(copied, '~/Projects/Specify-AI');
+    expect(find.text('Copied'), findsOneWidget);
+  });
+
   testWidgets('a disclosure the user opened stays open while the reply '
       'streams', (tester) async {
     Widget details(String summary, {required bool open}) => MarkdownDetails(

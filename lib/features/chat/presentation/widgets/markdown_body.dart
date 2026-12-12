@@ -3,6 +3,7 @@ import 'package:gpt_markdown/gpt_markdown.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../../core/theme/tokens.dart';
+import '../../../../core/ui/ui.dart';
 import '../../../../core/utils/bidi_text.dart';
 import '../../../../core/utils/l10n_ext.dart';
 import '../../domain/markdown_segments.dart';
@@ -170,6 +171,17 @@ class _MarkdownBodyState extends State<MarkdownBody> {
       onLinkTap: (url, _) => MarkdownLinks.open(context, url),
       codeBuilder: (context, name, code, closed) =>
           CodeBlock(code: code, language: name, closed: closed),
+      // A tap on inline code (a path, a command) copies it; a long press
+      // still selects.
+      inlineCodeBuilder: (context, code, style, codeStyle) =>
+          TappableTextSpan.wrapping(
+            onTap: () =>
+                AppSnacks.of(context).copy(code, context.l10n.chatCopied),
+            mouseCursor: SystemMouseCursors.click,
+            children: [
+              CodeTextSpan(text: code, codeStyle: codeStyle, style: style),
+            ],
+          ),
       imageBuilder: (context, url, width, height) => MarkdownImage(
         url: url,
         alt: alts[url] ?? '',
