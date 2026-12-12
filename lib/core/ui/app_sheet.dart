@@ -81,10 +81,7 @@ class AppSheet extends StatelessWidget {
         ),
         // Rises a little and fades in, as an iPad form sheet.
         transitionBuilder: (context, animation, _, child) {
-          final curved = CurvedAnimation(
-            parent: animation,
-            curve: motion.enter,
-          );
+          final curved = animation.drive(CurveTween(curve: motion.enter));
           if (context.reduceMotion) {
             return FadeTransition(opacity: curved, child: child);
           }

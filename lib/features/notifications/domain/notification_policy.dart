@@ -1,6 +1,8 @@
 import 'package:flutter/foundation.dart';
+import 'package:flutter/widgets.dart' show StringCharacters;
 
 import '../../../app/routes.dart';
+import '../../../core/config/app_config.dart';
 import '../../../hermes/events/event_payloads.dart';
 import '../../../hermes/hermes_constants.dart';
 import '../../../hermes/requests/server_request.dart';
@@ -164,9 +166,13 @@ class NotificationPolicy {
       : Routes.chatPath(ref.profile);
 
   /// The shade shows two lines: a long answer is cut so they are useful.
-  static String _summarize(String text, {int limit = 240}) {
-    final flat = text.replaceAll(RegExp(r'\s+'), ' ').trim();
-    if (flat.length <= limit) return flat;
-    return '${flat.substring(0, limit).trimRight()}…';
+  /// Cut by characters, so an emoji is never split in half.
+  static String _summarize(String text) {
+    final flat = text.replaceAll(_spaces, ' ').trim().characters;
+    const limit = AppConfig.notificationSummaryChars;
+    if (flat.length <= limit) return flat.string;
+    return '${flat.take(limit).string.trimRight()}…';
   }
+
+  static final RegExp _spaces = RegExp(r'\s+');
 }

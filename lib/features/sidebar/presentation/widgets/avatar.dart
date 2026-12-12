@@ -99,9 +99,9 @@ class HermesAvatar extends StatelessWidget {
   }
 }
 
-/// Decoded avatars for the app's lifetime, by data URL: one small picture a
-/// bot, decoded once.
-final Map<String, MemoryImage> _decoded = {};
+/// Decoded avatars for the app's lifetime, by bot: one small picture each,
+/// decoded once per data URL; a new picture replaces the old.
+final Map<String, ({String url, MemoryImage image})> _decoded = {};
 
 /// A bot's avatar: the gateway picture when it has one, else the letter.
 class BotAvatar extends ConsumerWidget {
@@ -128,10 +128,12 @@ class BotAvatar extends ConsumerWidget {
     final url = ref.watch(profileAvatarProvider(name)).value;
     MemoryImage? image;
     if (url != null) {
-      image = _decoded[url];
-      if (image == null) {
-        final bytes = decodeDataUrl(url);
-        if (bytes != null) image = _decoded[url] = MemoryImage(bytes);
+      final hit = _decoded[name];
+      if (hit != null && hit.url == url) {
+        image = hit.image;
+      } else if (decodeDataUrl(url) case final bytes?) {
+        image = MemoryImage(bytes);
+        _decoded[name] = (url: url, image: image);
       }
     }
     return HermesAvatar(

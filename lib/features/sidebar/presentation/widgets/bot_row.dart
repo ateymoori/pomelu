@@ -115,6 +115,7 @@ String relativeTime(AppLocalizations l10n, DateTime? time, DateTime now) {
   return DateFormat.MMMd(l10n.localeName).format(local);
 }
 
+final RegExp _spaces = RegExp(r'\s+');
 final RegExp _markdownMarks = RegExp(r'[*_`#>~]+|\[(.*?)\]\(.*?\)');
 
 /// A file the bot sent: a `MEDIA:` path on the gateway's disk.
@@ -128,5 +129,5 @@ final RegExp _mediaPath = RegExp(
 String plainPreview(String text) => text
     .replaceAllMapped(_mediaPath, (m) => m.group(1) ?? '')
     .replaceAllMapped(_markdownMarks, (m) => m.group(1) ?? '')
-    .replaceAll(RegExp(r'\s+'), ' ')
+    .replaceAll(_spaces, ' ')
     .trim();

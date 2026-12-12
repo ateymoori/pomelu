@@ -108,6 +108,9 @@ abstract final class AppConfig {
   /// Newest rows of a chat read for its newest message.
   static const int messageCheckRows = 20;
 
+  /// A notification's text, cut so the shade's two lines stay useful.
+  static const int notificationSummaryChars = 240;
+
   /// OpenStreetMap tiles: free, no key. The tile policy wants the app's name
   /// as User-Agent and the attribution on the map.
   static const String mapTiles =

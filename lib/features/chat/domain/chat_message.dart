@@ -63,12 +63,14 @@ abstract class ChatMessage with _$ChatMessage {
     final r = reasoning.trim();
     final t = text.trim();
     if (r.isEmpty || t.isEmpty) return r;
-    String squash(String v) => v.replaceAll(RegExp(r'\s+'), ' ').toLowerCase();
+    String squash(String v) => v.replaceAll(_spaces, ' ').toLowerCase();
     final rs = squash(r);
     final ts = squash(t);
     return rs == ts || ts.startsWith(rs) || rs.startsWith(ts) ? '' : r;
   }
 }
+
+final RegExp _spaces = RegExp(r'\s+');
 
 /// A tool invocation shown as an activity row.
 @freezed

@@ -99,7 +99,7 @@ class _MenuRoute<T> extends PopupRoute<T> {
     Widget child,
   ) {
     final motion = context.motion;
-    final curved = CurvedAnimation(parent: animation, curve: motion.enter);
+    final curved = animation.drive(CurveTween(curve: motion.enter));
     if (context.reduceMotion) {
       return FadeTransition(opacity: curved, child: child);
     }
