@@ -226,24 +226,27 @@ class _SheetPane extends StatelessWidget {
   final BorderRadius radius;
   final Widget child;
 
+  static final _raised = Expando<ThemeData>();
+
   @override
   Widget build(BuildContext context) {
     final shape = RoundedSuperellipseBorder(borderRadius: radius);
     if (full) {
       // Its page and cards raised, as iOS draws a sheet's grouped surfaces.
       final theme = Theme.of(context);
-      final tokens = context.tokens;
-      final raised = tokens.copyWith(surfaces: tokens.surfaces.elevated);
+      // One raised theme per base theme: a new one per build (each keyboard
+      // frame) would rebuild every theme reader in the sheet.
+      final data = _raised[theme] ??= theme.copyWith(
+        extensions: [
+          for (final e in theme.extensions.values)
+            if (e is! HermesTokens) e,
+          context.tokens.copyWith(surfaces: context.tokens.surfaces.elevated),
+        ],
+      );
       return Theme(
-        data: theme.copyWith(
-          extensions: [
-            for (final e in theme.extensions.values)
-              if (e is! HermesTokens) e,
-            raised,
-          ],
-        ),
+        data: data,
         child: Material(
-          color: raised.surfaces.grouped,
+          color: data.extension<HermesTokens>()!.surfaces.grouped,
           shape: shape,
           clipBehavior: Clip.antiAlias,
           child: child,

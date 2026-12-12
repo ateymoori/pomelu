@@ -1,4 +1,5 @@
-import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoPageTransitionsBuilder;
+import 'package:cupertino_ui/cupertino_ui.dart'
+    show CupertinoPageTransitionsBuilder;
 import 'package:material_ui/material_ui.dart';
 
 import 'app_chrome.dart';
@@ -12,14 +13,28 @@ part 'app_control_themes.dart';
 /// Material widget is restyled to the flat look, so none falls back to a
 /// seed-tinted color.
 abstract final class AppTheme {
-  static ThemeData light() => _build(HermesTokens.light(), Brightness.light);
-  static ThemeData dark() => _build(HermesTokens.dark(), Brightness.dark);
+  // Built once: a new ThemeData on each app build never equals the last
+  // (the tokens have no ==) and would animate the whole app.
+  static final ThemeData _light = _build(
+    HermesTokens.light(),
+    Brightness.light,
+  );
+  static final ThemeData _dark = _build(HermesTokens.dark(), Brightness.dark);
+  static final ThemeData _lightContrast = _build(
+    HermesTokens.lightContrast(),
+    Brightness.light,
+  );
+  static final ThemeData _darkContrast = _build(
+    HermesTokens.darkContrast(),
+    Brightness.dark,
+  );
+
+  static ThemeData light() => _light;
+  static ThemeData dark() => _dark;
 
   /// The themes under Increase Contrast (`MaterialApp.highContrastTheme`).
-  static ThemeData lightContrast() =>
-      _build(HermesTokens.lightContrast(), Brightness.light);
-  static ThemeData darkContrast() =>
-      _build(HermesTokens.darkContrast(), Brightness.dark);
+  static ThemeData lightContrast() => _lightContrast;
+  static ThemeData darkContrast() => _darkContrast;
 
   static ThemeData _build(HermesTokens t, Brightness brightness) {
     final c = t.colors;
