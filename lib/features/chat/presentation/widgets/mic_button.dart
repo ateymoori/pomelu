@@ -70,6 +70,9 @@ class _MicButtonState extends State<MicButton> {
 
   bool _held = false;
 
+  /// The recorder is starting: a dispose now leaves the end to [_start].
+  bool _starting = false;
+
   Offset? _down;
 
   bool _byTap = false;
@@ -78,8 +81,9 @@ class _MicButtonState extends State<MicButton> {
   void dispose() {
     _ticker?.cancel();
     final recorder = _made;
-    if (recorder != null) {
-      // A take still running is dropped with its file, not left on disk.
+    // A take still running is dropped with its file, not left on disk; one
+    // still starting is dropped by [_start] once the recorder is up.
+    if (recorder != null && !_starting) {
       unawaited(
         (_active ? _cancelQuietly() : Future<void>.value()).whenComplete(
           recorder.dispose,
@@ -119,11 +123,13 @@ class _MicButtonState extends State<MicButton> {
         return;
       }
       // The permission dialog took the finger away: nothing to record.
-      if (!_held) return;
+      if (!_held || !mounted) return;
       final dir = await widget.tempDirectory();
+      if (!mounted) return;
       final path =
           '${dir.path}${Platform.pathSeparator}voice-${newId()}'
           '.${AppConfig.voiceNoteExtension}';
+      _starting = true;
       await _recorder.start(
         // The default encoder is AAC LC too; spelled out because the file
         // name above depends on it.
@@ -132,18 +138,26 @@ class _MicButtonState extends State<MicButton> {
         path: path,
       );
     } on Object catch (e, st) {
+      final wasStarting = _starting;
+      _starting = false;
+      if (!mounted) {
+        // Gone while it started: dispose skipped the recorder for this.
+        if (wasStarting) unawaited(_made?.dispose());
+        return;
+      }
       log.w('recording failed to start', error: e, stackTrace: st);
       // Not a tap: the lift that follows must not say "hold to record".
       _held = false;
       _byTap = false;
-      if (!mounted) return;
       widget.onChanged(null);
       widget.onFailed();
       return;
     }
+    _starting = false;
     if (!mounted || !_held) {
       // The finger lifted, or the composer went, while the recorder started.
       await _cancelQuietly();
+      if (!mounted) await _made?.dispose();
       return;
     }
     setState(() => _active = true);
