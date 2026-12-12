@@ -69,7 +69,7 @@ final class ComposerDraftControllerProvider
 }
 
 String _$composerDraftControllerHash() =>
-    r'5e74589bcd0e42a52cf5143bededdab2877c5428';
+    r'0e18a1560f4fef594911798497ed0eb29816a515';
 
 /// The draft of one chat's composer, kept on the phone while it is written.
 /// The words live in the composer's text field and come here to be saved;
