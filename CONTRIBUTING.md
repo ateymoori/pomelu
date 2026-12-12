@@ -33,6 +33,9 @@ logic of its own.
   rename it, change its picture, delete it (never the default bot).
 - Bot Screen: watch a bot's own Linux desktop, take over, hand back. Start a
   stopped screen; never stop or install one.
+- Voice call (Android only for now) with the server's Hermes through the
+  Hermes Talk plugin, shown only when the plugin is ready in `native` mode
+  (`docs/VOICE_CALL.md`).
 - Out of scope: config editing, creating or editing cron jobs, more than one
   gateway.
 

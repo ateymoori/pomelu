@@ -10,8 +10,8 @@ flutter analyze && dart analyze && flutter test
 ```
 
 `riverpod_lint` runs under `dart analyze` only: `flutter analyze` alone passes
-code the Riverpod rules reject. `flutter test` today: 603 pass, 1 skipped (the
-live gateway test). Update the count here when it changes.
+code the Riverpod rules reject. One test is skipped unless a live gateway is
+given (`test/integration/live_gateway_test.dart`).
 
 ## Policy
 

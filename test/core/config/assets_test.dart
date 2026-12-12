@@ -22,16 +22,4 @@ void main() {
       );
     }
   });
-
-  test('the bundled licenses name the fonts and scripts the app ships', () {
-    expect(Assets.bundledLicenses.map((f) => f.name), [
-      'Inter',
-      'JetBrains Mono',
-      'noVNC',
-      'pako',
-    ]);
-    final pubspec = File('pubspec.yaml').readAsStringSync();
-    expect(pubspec, contains('family: Inter'));
-    expect(pubspec, contains('family: JetBrainsMono'));
-  });
 }

@@ -401,10 +401,9 @@ starts has ended (PROTOCOL.md → "Background work"). Without push, two runners 
 [Pomelu plugin](https://github.com/ateymoori/pomelu-hermes-plugin) installed,
 a bot's reply in its Bot Chat rings the phone while the app is away, with no
 app code running. On each `Connected`, while Notify me is on and allowed, the
-app registers the phone: `PUT /api/plugins/pomelu/devices/{id}` with the
-push token and a 32-byte key the phone made (`PROTOCOL.md`). It tells the
-plugin when it comes on screen and leaves (`/presence`, again every minute on
-screen); the plugin pushes only while the app is away (or quiet for 3 min).
+app registers the phone with its push token and a key the phone made
+(routes and payload: `PROTOCOL.md`). It tells the plugin when it comes on
+screen and leaves (again every minute on screen); the plugin pushes only while the app is away (or quiet for 3 min).
 The plugin seals each message with the phone's key (AES-256-GCM) and sends
 it through the Pomelu push relay (a Cloudflare Worker, `relay/` in the
 plugin repo) to APNs or FCM; the relay holds the app's push keys and cannot
