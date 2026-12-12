@@ -51,17 +51,18 @@ class CallControl extends StatelessWidget {
       (fill, glyph) = (Colors.transparent, colors.textPrimary);
     }
     final tap = onPressed;
+    final VoidCallback? press = tap == null
+        ? null
+        : () {
+            unawaited(
+              end
+                  ? HapticFeedback.mediumImpact()
+                  : HapticFeedback.selectionClick(),
+            );
+            tap();
+          };
     Widget disc = IconButton(
-      onPressed: tap == null
-          ? null
-          : () {
-              unawaited(
-                end
-                    ? HapticFeedback.mediumImpact()
-                    : HapticFeedback.selectionClick(),
-              );
-              tap();
-            },
+      onPressed: press,
       icon: Icon(icon),
       style: IconButton.styleFrom(
         backgroundColor: fill,
@@ -79,6 +80,8 @@ class CallControl extends StatelessWidget {
     }
     return Semantics(
       button: true,
+      enabled: press != null,
+      onTap: press,
       toggled: selected,
       label: label,
       excludeSemantics: true,
