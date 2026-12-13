@@ -75,7 +75,8 @@ https://github.com/user-attachments/assets/26f26178-d87c-4ea2-8e9b-badebdbd9699
 - **One chat per bot**, like a messenger. Every Hermes profile is a bot in
   the side menu; a new conversation starts in the same chat.
 - **Live answers** in Markdown with code, tables, tool activity and the
-  agent's plan while a task runs. Stop a turn at any time.
+  agent's plan while a task runs. Stop a turn at any time. Links show as
+  cards with the page's title and picture; a tap on code copies it.
 - **Answer the agent**: questions, approvals and secret input show up as
   cards in the chat and as notifications.
 - **Voice, photos, video and files both ways**, plus a place from a map.
