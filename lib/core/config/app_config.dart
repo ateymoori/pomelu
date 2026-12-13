@@ -244,6 +244,10 @@ abstract final class AppConfig {
 
   /// A link title that failed is not asked for again before this.
   static const Duration linkTitleRetryAfter = Duration(minutes: 5);
+
+  /// Most of a page read for its card. The tags sit in `<head>`, which the
+  /// read stops after; some heads carry a megabyte of inline script.
+  static const int linkPreviewMaxBytes = 2 * 1024 * 1024;
   static const Duration mediaSaveConnectTimeout = Duration(seconds: 10);
   static const Duration mediaSaveReceiveTimeout = Duration(seconds: 30);
 

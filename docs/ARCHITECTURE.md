@@ -291,7 +291,12 @@ the chat closes; the action goes on at the gateway.
 `AppConfig.replyChunkChars` (800) is cut between Markdown blocks into several
 rows; while streaming only the last row rebuilds. Reply direction (RTL for
 Persian, Arabic, Hebrew) is read once from the prose (`markdownDirection`) and
-set on every piece. Links open for `http`, `https`, `mailto` only.
+set on every piece. Links open for `http`, `https`, `mailto` only. A link
+alone on its line is a `LinkCard`: a YouTube video gets its thumbnail and
+oEmbed title; any other page its Open Graph (or Twitter) title and picture,
+read from its `<head>` only (`linkPreviewProvider`, the download stops at
+`</head>` or `AppConfig.linkPreviewMaxBytes`). A page that will not answer
+(a bot wall, a timeout) keeps the compact row: host and last path segment.
 
 Media refs in text (`MEDIA:`, `@image:`, data URLs) resolve to
 `/api/files/download` or `/api/files/stream` with auth headers for the

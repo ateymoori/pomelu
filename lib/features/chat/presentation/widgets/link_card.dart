@@ -12,7 +12,8 @@ import 'markdown_links.dart';
 
 /// A link alone on its line, as a card instead of a naked URL. A video gets
 /// its thumbnail and title (a static image URL and the oEmbed document, no
-/// page fetch, no player); any other host a compact row.
+/// player); a page its own title and picture (from its `<head>`), else a
+/// compact row.
 class LinkCard extends ConsumerWidget {
   const LinkCard({required this.target, super.key});
 
@@ -26,9 +27,15 @@ class LinkCard extends ConsumerWidget {
         : target.host;
     void open() => MarkdownLinks.open(context, target.url);
     final oEmbed = target.oEmbedUri;
+    final page = oEmbed == null
+        ? ref.watch(linkPreviewProvider(Uri.parse(target.url))).value
+        : null;
     final title =
-        (oEmbed == null ? null : ref.watch(linkTitleProvider(oEmbed)).value) ??
+        (oEmbed == null
+            ? page?.title
+            : ref.watch(linkTitleProvider(oEmbed)).value) ??
         target.fallbackTitle;
+    final picture = target.thumbnailUrl ?? page?.image?.toString();
     return Padding(
       padding: EdgeInsets.symmetric(vertical: context.spacing.xs),
       // One link for assistive technology, named by what it shows now.
@@ -43,9 +50,14 @@ class LinkCard extends ConsumerWidget {
           // Ink over the thumbnail, which would hide it from under.
           child: TapInk(
             onTap: open,
-            child: target.isVideo
-                ? _VideoCard(title: title, subtitle: subtitle, target: target)
-                : _GenericCard(title: title, subtitle: subtitle),
+            child: picture == null
+                ? _GenericCard(title: title, subtitle: subtitle)
+                : _PictureCard(
+                    title: title,
+                    subtitle: subtitle,
+                    picture: picture,
+                    video: target.isVideo,
+                  ),
           ),
         ),
       ),
@@ -53,16 +65,20 @@ class LinkCard extends ConsumerWidget {
   }
 }
 
-class _VideoCard extends StatelessWidget {
-  const _VideoCard({
+class _PictureCard extends StatelessWidget {
+  const _PictureCard({
     required this.title,
     required this.subtitle,
-    required this.target,
+    required this.picture,
+    required this.video,
   });
 
   final String title;
   final String subtitle;
-  final LinkTarget target;
+  final String picture;
+
+  /// A play badge on the picture.
+  final bool video;
 
   @override
   Widget build(BuildContext context) {
@@ -80,31 +96,31 @@ class _VideoCard extends StatelessWidget {
             children: [
               ColoredBox(color: colors.toolSurface),
               CachedNetworkImage(
-                imageUrl: target.thumbnailUrl!,
+                imageUrl: picture,
                 fit: BoxFit.cover,
-                // A missing thumbnail must not leave a hole: the play badge
-                // still identifies the card.
+                // A missing picture leaves the plain surface, not an error.
                 errorWidget: (context, _, _) => const SizedBox.shrink(),
                 placeholder: (context, _) => const SizedBox.shrink(),
               ),
               // A solid dark badge: the translucent scrim would let a bright
               // thumbnail wash out the white glyph.
-              Center(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    color: colors.scrimSolid,
-                    shape: BoxShape.circle,
-                  ),
-                  child: Padding(
-                    padding: EdgeInsets.all(spacing.sm),
-                    child: Icon(
-                      CupertinoIcons.play_fill,
-                      size: spacing.xl,
-                      color: colors.onScrim,
+              if (video)
+                Center(
+                  child: DecoratedBox(
+                    decoration: BoxDecoration(
+                      color: colors.scrimSolid,
+                      shape: BoxShape.circle,
+                    ),
+                    child: Padding(
+                      padding: EdgeInsets.all(spacing.sm),
+                      child: Icon(
+                        CupertinoIcons.play_fill,
+                        size: spacing.xl,
+                        color: colors.onScrim,
+                      ),
                     ),
                   ),
                 ),
-              ),
             ],
           ),
         ),

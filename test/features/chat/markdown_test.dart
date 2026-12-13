@@ -1,3 +1,6 @@
+import 'dart:convert';
+
+import 'package:cached_network_image/cached_network_image.dart';
 import 'package:cupertino_ui/cupertino_ui.dart' show CupertinoIcons;
 import 'package:dio/dio.dart';
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
@@ -253,6 +256,54 @@ void main() {
     }
     expect(find.text('A song'), findsOneWidget);
     expect(asked, 1);
+  });
+
+  testWidgets('a page card shows the title and picture of its head', (
+    tester,
+  ) async {
+    var readAfterHead = false;
+    Stream<Uint8List> page() async* {
+      yield utf8.encode(
+        '<html><head><title>Plain</title> '
+        '<meta property="og:title" content="Chatous - Apps on Google Play"> '
+        '<meta content="/art.png" property="og:image"></he',
+      );
+      yield utf8.encode('ad><body>');
+      readAfterHead = true;
+      yield utf8.encode('rest</body></html>');
+    }
+
+    final http = Dio()
+      ..interceptors.add(
+        InterceptorsWrapper(
+          onRequest: (options, handler) => handler.resolve(
+            Response(
+              requestOptions: options,
+              data: ResponseBody(
+                page(),
+                200,
+                headers: {
+                  Headers.contentTypeHeader: ['text/html; charset=utf-8'],
+                },
+              ),
+            ),
+          ),
+        ),
+      );
+    await pumpApp(
+      tester,
+      const MarkdownBody('https://play.google.com/store/apps/details?id=x'),
+      overrides: [linkMetadataClientProvider.overrideWithValue(http)],
+    );
+    await tester.pumpAndSettle();
+    expect(find.text('Chatous - Apps on Google Play'), findsOneWidget);
+    expect(
+      tester
+          .widget<CachedNetworkImage>(find.byType(CachedNetworkImage))
+          .imageUrl,
+      'https://play.google.com/art.png',
+    );
+    expect(readAfterHead, isFalse);
   });
 
   testWidgets('a disclosure opens on tap; a lonely link is a card', (

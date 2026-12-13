@@ -8,17 +8,17 @@ part of 'link_metadata.dart';
 
 // GENERATED CODE - DO NOT MODIFY BY HAND
 // ignore_for_file: type=lint, type=warning
-/// The HTTP client of the link titles. Tests put a stub.
+/// The HTTP client of the link cards. Tests put a stub.
 
 @ProviderFor(linkMetadataClient)
 final linkMetadataClientProvider = LinkMetadataClientProvider._();
 
-/// The HTTP client of the link titles. Tests put a stub.
+/// The HTTP client of the link cards. Tests put a stub.
 
 final class LinkMetadataClientProvider
     extends $FunctionalProvider<Dio, Dio, Dio>
     with $Provider<Dio> {
-  /// The HTTP client of the link titles. Tests put a stub.
+  /// The HTTP client of the link cards. Tests put a stub.
   LinkMetadataClientProvider._()
     : super(
         from: null,
@@ -156,4 +156,103 @@ final class LinkTitleFamily extends $Family
 
   @override
   String toString() => r'linkTitleProvider';
+}
+
+/// The card of a web [page]: its `<head>` read (up to
+/// [AppConfig.linkPreviewMaxBytes]), nothing else. Null when the page has
+/// no tags or will not answer (a bot wall, a timeout). Kept like
+/// [linkTitle].
+
+@ProviderFor(linkPreview)
+final linkPreviewProvider = LinkPreviewFamily._();
+
+/// The card of a web [page]: its `<head>` read (up to
+/// [AppConfig.linkPreviewMaxBytes]), nothing else. Null when the page has
+/// no tags or will not answer (a bot wall, a timeout). Kept like
+/// [linkTitle].
+
+final class LinkPreviewProvider
+    extends
+        $FunctionalProvider<
+          AsyncValue<LinkPreview?>,
+          LinkPreview?,
+          FutureOr<LinkPreview?>
+        >
+    with $FutureModifier<LinkPreview?>, $FutureProvider<LinkPreview?> {
+  /// The card of a web [page]: its `<head>` read (up to
+  /// [AppConfig.linkPreviewMaxBytes]), nothing else. Null when the page has
+  /// no tags or will not answer (a bot wall, a timeout). Kept like
+  /// [linkTitle].
+  LinkPreviewProvider._({
+    required LinkPreviewFamily super.from,
+    required Uri super.argument,
+  }) : super(
+         retry: null,
+         name: r'linkPreviewProvider',
+         isAutoDispose: true,
+         dependencies: null,
+         $allTransitiveDependencies: null,
+       );
+
+  @override
+  String debugGetCreateSourceHash() => _$linkPreviewHash();
+
+  @override
+  String toString() {
+    return r'linkPreviewProvider'
+        ''
+        '($argument)';
+  }
+
+  @$internal
+  @override
+  $FutureProviderElement<LinkPreview?> $createElement(
+    $ProviderPointer pointer,
+  ) => $FutureProviderElement(pointer);
+
+  @override
+  FutureOr<LinkPreview?> create(Ref ref) {
+    final argument = this.argument as Uri;
+    return linkPreview(ref, argument);
+  }
+
+  @override
+  bool operator ==(Object other) {
+    return other is LinkPreviewProvider && other.argument == argument;
+  }
+
+  @override
+  int get hashCode {
+    return argument.hashCode;
+  }
+}
+
+String _$linkPreviewHash() => r'65629b47e2103605e7ee7d20f2e754e203660aa7';
+
+/// The card of a web [page]: its `<head>` read (up to
+/// [AppConfig.linkPreviewMaxBytes]), nothing else. Null when the page has
+/// no tags or will not answer (a bot wall, a timeout). Kept like
+/// [linkTitle].
+
+final class LinkPreviewFamily extends $Family
+    with $FunctionalFamilyOverride<FutureOr<LinkPreview?>, Uri> {
+  LinkPreviewFamily._()
+    : super(
+        retry: null,
+        name: r'linkPreviewProvider',
+        dependencies: null,
+        $allTransitiveDependencies: null,
+        isAutoDispose: true,
+      );
+
+  /// The card of a web [page]: its `<head>` read (up to
+  /// [AppConfig.linkPreviewMaxBytes]), nothing else. Null when the page has
+  /// no tags or will not answer (a bot wall, a timeout). Kept like
+  /// [linkTitle].
+
+  LinkPreviewProvider call(Uri page) =>
+      LinkPreviewProvider._(argument: page, from: this);
+
+  @override
+  String toString() => r'linkPreviewProvider';
 }

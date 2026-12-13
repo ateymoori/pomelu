@@ -76,6 +76,9 @@ dependencies:
   # The app icon's menu: a chat per bot
   quick_actions: ^1.1.1
 
+  # Link cards: a page's Open Graph title and picture
+  html: ^0.15.8
+
   # Utilities
   intl: ^0.20.3
   mime: ^2.1.0
