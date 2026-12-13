@@ -12,8 +12,8 @@ import 'markdown_links.dart';
 
 /// A link alone on its line, as a card instead of a naked URL. A video gets
 /// its thumbnail and title (a static image URL and the oEmbed document, no
-/// player); a page its own title and picture (from its `<head>`), else a
-/// compact row.
+/// player); any other page a compact row, with the page's own title and a
+/// small picture when its `<head>` has them.
 class LinkCard extends ConsumerWidget {
   const LinkCard({required this.target, super.key});
 
@@ -35,8 +35,7 @@ class LinkCard extends ConsumerWidget {
             ? page?.title
             : ref.watch(linkTitleProvider(oEmbed)).value) ??
         target.fallbackTitle;
-    final picture = target.thumbnailUrl ?? page?.image?.toString();
-    return Padding(
+    final card = Padding(
       padding: EdgeInsets.symmetric(vertical: context.spacing.xs),
       // One link for assistive technology, named by what it shows now.
       child: Semantics(
@@ -50,35 +49,40 @@ class LinkCard extends ConsumerWidget {
           // Ink over the thumbnail, which would hide it from under.
           child: TapInk(
             onTap: open,
-            child: picture == null
-                ? _GenericCard(title: title, subtitle: subtitle)
-                : _PictureCard(
+            child: target.isVideo
+                ? _VideoCard(title: title, subtitle: subtitle, target: target)
+                : _GenericCard(
                     title: title,
                     subtitle: subtitle,
-                    picture: picture,
-                    video: target.isVideo,
+                    picture: page?.image?.toString(),
                   ),
           ),
         ),
       ),
     );
+    if (!target.isVideo) return card;
+    return Align(
+      alignment: AlignmentDirectional.centerStart,
+      child: ConstrainedBox(
+        constraints: BoxConstraints(
+          maxWidth: context.spacing.videoCardMaxWidth,
+        ),
+        child: card,
+      ),
+    );
   }
 }
 
-class _PictureCard extends StatelessWidget {
-  const _PictureCard({
+class _VideoCard extends StatelessWidget {
+  const _VideoCard({
     required this.title,
     required this.subtitle,
-    required this.picture,
-    required this.video,
+    required this.target,
   });
 
   final String title;
   final String subtitle;
-  final String picture;
-
-  /// A play badge on the picture.
-  final bool video;
+  final LinkTarget target;
 
   @override
   Widget build(BuildContext context) {
@@ -96,31 +100,31 @@ class _PictureCard extends StatelessWidget {
             children: [
               ColoredBox(color: colors.toolSurface),
               CachedNetworkImage(
-                imageUrl: picture,
+                imageUrl: target.thumbnailUrl!,
                 fit: BoxFit.cover,
-                // A missing picture leaves the plain surface, not an error.
+                // A missing thumbnail must not leave a hole: the play badge
+                // still identifies the card.
                 errorWidget: (context, _, _) => const SizedBox.shrink(),
                 placeholder: (context, _) => const SizedBox.shrink(),
               ),
               // A solid dark badge: the translucent scrim would let a bright
               // thumbnail wash out the white glyph.
-              if (video)
-                Center(
-                  child: DecoratedBox(
-                    decoration: BoxDecoration(
-                      color: colors.scrimSolid,
-                      shape: BoxShape.circle,
-                    ),
-                    child: Padding(
-                      padding: EdgeInsets.all(spacing.sm),
-                      child: Icon(
-                        CupertinoIcons.play_fill,
-                        size: spacing.xl,
-                        color: colors.onScrim,
-                      ),
+              Center(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(
+                    color: colors.scrimSolid,
+                    shape: BoxShape.circle,
+                  ),
+                  child: Padding(
+                    padding: EdgeInsets.all(spacing.sm),
+                    child: Icon(
+                      CupertinoIcons.play_fill,
+                      size: spacing.xl,
+                      color: colors.onScrim,
                     ),
                   ),
                 ),
+              ),
             ],
           ),
         ),
@@ -134,14 +138,26 @@ class _PictureCard extends StatelessWidget {
 }
 
 class _GenericCard extends StatelessWidget {
-  const _GenericCard({required this.title, required this.subtitle});
+  const _GenericCard({
+    required this.title,
+    required this.subtitle,
+    this.picture,
+  });
 
   final String title;
   final String subtitle;
 
+  /// The page's own picture, in place of the link glyph.
+  final String? picture;
+
   @override
   Widget build(BuildContext context) {
     final spacing = context.spacing;
+    final glyph = Icon(
+      CupertinoIcons.link,
+      size: spacing.lg,
+      color: context.colors.textTertiary,
+    );
     return ConstrainedBox(
       constraints: BoxConstraints(minHeight: spacing.minTouch),
       child: Padding(
@@ -151,11 +167,21 @@ class _GenericCard extends StatelessWidget {
         ),
         child: Row(
           children: [
-            Icon(
-              CupertinoIcons.link,
-              size: spacing.lg,
-              color: context.colors.textTertiary,
-            ),
+            if (picture case final picture?)
+              ClipRSuperellipse(
+                borderRadius: BorderRadius.circular(context.radii.sm),
+                child: CachedNetworkImage(
+                  imageUrl: picture,
+                  width: spacing.linkThumbnail,
+                  height: spacing.linkThumbnail,
+                  fit: BoxFit.cover,
+                  errorWidget: (context, _, _) => glyph,
+                  placeholder: (context, _) =>
+                      SizedBox.square(dimension: spacing.linkThumbnail),
+                ),
+              )
+            else
+              glyph,
             SizedBox(width: spacing.sm),
             Expanded(
               child: _Caption(title: title, subtitle: subtitle),

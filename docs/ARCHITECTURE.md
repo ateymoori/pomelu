@@ -293,7 +293,8 @@ rows; while streaming only the last row rebuilds. Reply direction (RTL for
 Persian, Arabic, Hebrew) is read once from the prose (`markdownDirection`) and
 set on every piece. Links open for `http`, `https`, `mailto` only. A link
 alone on its line is a `LinkCard`: a YouTube video gets its thumbnail and
-oEmbed title; any other page its Open Graph (or Twitter) title and picture,
+oEmbed title (at most `videoCardMaxWidth` wide); any other page a compact
+row with its Open Graph (or Twitter) title and a small picture,
 read from its `<head>` only (`linkPreviewProvider`, the download stops at
 `</head>` or `AppConfig.linkPreviewMaxBytes`). A page that will not answer
 (a bot wall, a timeout) keeps the compact row: host and last path segment.

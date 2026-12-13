@@ -84,6 +84,13 @@ class Spacing {
   /// Widest an audio player in a reply grows.
   final double audioCardMaxWidth = 420;
 
+  /// Widest a video link card grows: a full pane of thumbnail on a tablet
+  /// would push the reply off the screen.
+  final double videoCardMaxWidth = 420;
+
+  /// Edge of a web page's picture in its link card.
+  final double linkThumbnail = 56;
+
   /// Narrowest inline video that still has room for its seek bar; below
   /// it (a portrait video on a short window) only full screen stays.
   final double videoBarMinWidth = 240;
